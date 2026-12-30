@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garage Pro" />
+  <title>Garage Pro Auto — متابعة الكاراج</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --navy-3: #334155;
+      --amber: #f59e0b;
+      --amber-d: #d97706;
+      --emerald: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --card: #162033;
+      --border: #26334a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--navy);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+    }
+    .app { max-width: 520px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber), var(--amber-d));
+      color: var(--navy); font-weight: 900; font-size: 14px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.2; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: var(--navy-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .content { padding: 14px 16px; }
+    .login-box {
+      margin: 42px 16px 0;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .login-box h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-box p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input {
+      width: 100%; background: var(--navy); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; font-size: 15px; outline: none; margin-bottom: 14px;
+    }
+    input:focus { border-color: var(--amber); }
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, var(--amber), var(--amber-d));
+      color: var(--navy); border: none; border-radius: 12px;
+      padding: 13px 16px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; }
+    .error-msg {
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px;
+      display: none;
+    }
+    .sync-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--muted); margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; margin-inline-end: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .kpi-val { font-size: 19px; font-weight: 900; letter-spacing: -0.3px; }
+    .kpi-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .c-emerald { color: var(--emerald); }
+    .c-amber { color: var(--amber); }
+    .c-red { color: #f87171; }
+    .c-blue { color: #60a5fa; }
+    .stats-strip {
+      display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .pill {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 11px; white-space: nowrap;
+      color: var(--text); font-weight: 600;
+    }
+    .section-title { font-size: 13px; font-weight: 800; color: var(--amber); margin: 4px 0 10px; }
+    .item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 800; font-size: 14px; }
+    .item-sub { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+    .item-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+    .badge {
+      padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: var(--navy-2); color: var(--text); white-space: nowrap;
+    }
+    .b-wait { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .b-prog { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .b-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .b-bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .wa-btn {
+      background: #16a34a; color: #fff; text-decoration: none;
+      padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .empty {
+      text-align: center; color: var(--muted); font-size: 13px;
+      background: var(--card); border: 1px dashed var(--border);
+      border-radius: 14px; padding: 28px 16px;
+    }
+    .tabs {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      max-width: 520px; margin: 0 auto;
+    }
+    .tab {
+      background: none; border: none; color: var(--muted);
+      font-size: 10px; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px; border-radius: 10px;
+      min-width: 54px;
+    }
+    .tab .ico { font-size: 17px; }
+    .tab.active { color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">GP</div>
+        <div>
+          <div class="brand-title" id="garageName">Garage Pro Auto</div>
+          <div class="brand-sub" id="garageCity">متابعة الكاراج مباشرة</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="langBtn" onclick="toggleLang()">FR</button>
+        <button class="icon-btn hidden" id="refreshBtn" onclick="refreshData()">↻</button>
+        <button class="icon-btn hidden" id="logoutBtn" onclick="logout()">⎋</button>
+      </div>
+    </div>
+
+    <!-- Login View -->
+    <div id="loginView" class="login-box">
+      <h1 id="tLoginTitle">متابعة الكاراج من التليفون</h1>
+      <p id="tLoginSub">أدخل كود الكاراج والرقم السري (PIN) للاطلاع على الصندوق والكريدي وأوامر الإصلاح مباشرة.</p>
+      <div id="loginError" class="error-msg"></div>
+      <label for="codeInput" id="tCodeLabel">كود الكاراج (Garage Code)</label>
+      <input id="codeInput" type="text" placeholder="GPA-1001" autocomplete="off" />
+      <label for="pinInput" id="tPinLabel">الرمز السري (PIN)</label>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" />
+      <button class="btn-primary" id="loginBtn" onclick="doLogin()">دخول</button>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashView" class="content hidden">
+      <div class="sync-bar">
+        <span><span class="dot"></span><span id="syncText">—</span></span>
+        <span id="codeBadge" style="font-weight:800;color:#f59e0b"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label" id="tKpiIn">مداخيل اليوم</div>
+          <div class="kpi-val c-emerald" id="kpiIn">0 DH</div>
+          <div class="kpi-sub" id="kpiOutSub">المصاريف: 0 DH</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="tKpiBal">رصيد الصندوق</div>
+          <div class="kpi-val" id="kpiBal">0 DH</div>
+          <div class="kpi-sub" id="tKpiBalSub">الرصيد الصافي</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="tKpiCred">كريدي الزبناء</div>
+          <div class="kpi-val c-red" id="kpiCred">0 DH</div>
+          <div class="kpi-sub" id="tKpiCredSub">فواتير غير مؤداة</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="tKpiOr">أوامر الإصلاح</div>
+          <div class="kpi-val c-amber" id="kpiOr">0</div>
+          <div class="kpi-sub" id="tKpiOrSub">مفتوحة حالياً</div>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <span class="pill" id="pillClients">الزبناء: 0</span>
+        <span class="pill" id="pillVehicles">السيارات: 0</span>
+        <span class="pill" id="pillStock">مخزون منخفض: 0</span>
+        <span class="pill" id="pillRem">تذكيرات: 0</span>
+      </div>
+
+      <div class="section-title" id="tabTitle">أوامر الإصلاح</div>
+      <div id="tabBody"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="tabsBar" class="tabs hidden">
+      <button class="tab active" data-tab="or" onclick="switchTab('or')"><span class="ico">🔧</span><span id="tbOr">OR</span></button>
+      <button class="tab" data-tab="docs" onclick="switchTab('docs')"><span class="ico">📄</span><span id="tbDocs">الفواتير</span></button>
+      <button class="tab" data-tab="cash" onclick="switchTab('cash')"><span class="ico">💰</span><span id="tbCash">الصندوق</span></button>
+      <button class="tab" data-tab="stock" onclick="switchTab('stock')"><span class="ico">📦</span><span id="tbStock">المخزون</span></button>
+      <button class="tab" data-tab="rem" onclick="switchTab('rem')"><span class="ico">🔔</span><span id="tbRem">واتساب</span></button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://kwgdxjnnqoyxoodtdgau.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_jk3S0IXoETidcgntv6r1eA_fKMI-XkP";
+    const CREDS_KEY = "gpa_mobile_creds_v1";
+
+    let lang = localStorage.getItem("gpa_mobile_lang") || "ar";
+    let activeTab = "or";
+    let payload = null;
+
+    const I18N = {
+      ar: {
+        sub: "متابعة الكاراج مباشرة",
+        loginTitle: "متابعة الكاراج من التليفون",
+        loginSub: "أدخل كود الكاراج والرقم السري (PIN) للاطلاع على الصندوق والكريدي وأوامر الإصلاح مباشرة.",
+        codeLabel: "كود الكاراج (Garage Code)",
+        pinLabel: "الرمز السري (PIN)",
+        loginBtn: "دخول",
+        kpiIn: "مداخيل اليوم",
+        kpiOutPrefix: "المصاريف",
+        kpiBal: "رصيد الصندوق",
+        kpiBalSub: "الرصيد الصافي",
+        kpiCred: "كريدي الزبناء",
+        kpiCredSub: "فواتير غير مؤداة",
+        kpiOr: "أوامر الإصلاح",
+        kpiOrSub: "مفتوحة حالياً",
+        clients: "الزبناء",
+        vehicles: "السيارات",
+        lowStock: "مخزون منخفض",
+        reminders: "تذكيرات",
+        tbOr: "OR",
+        tbDocs: "الفواتير",
+        tbCash: "الصندوق",
+        tbStock: "المخزون",
+        tbRem: "واتساب",
+        tOr: "أوامر الإصلاح (OR)",
+        tDocs: "آخر الفواتير والعروض",
+        tCash: "حركة الصندوق",
+        tStock: "قطع قريبة تنفد",
+        tRem: "تذكيرات الزبناء",
+        empty: "ما كايناش بيانات فهاد القسم دابا.",
+        noSync: "مازال ما تدارتش أول مزامنة من الحاسوب.",
+        synced: "آخر تحديث",
+        wa: "واتساب",
+        errBad: "الكود أو الرمز السري غير صحيح",
+      },
+      fr: {
+        sub: "Suivi du garage en direct",
+        loginTitle: "Suivi mobile du garage",
+        loginSub: "Entrez votre code garage et PIN pour suivre la caisse, les crédits et les OR.",
+        codeLabel: "Code garage",
+        pinLabel: "Code PIN",
+        loginBtn: "Connexion",
+        kpiIn: "Entrées du jour",
+        kpiOutPrefix: "Sorties",
+        kpiBal: "Solde caisse",
+        kpiBalSub: "Net cumulé",
+        kpiCred: "Crédits clients",
+        kpiCredSub: "Reste à encaisser",
+        kpiOr: "Ordres (OR)",
+        kpiOrSub: "Ouverts",
+        clients: "Clients",
+        vehicles: "Véhicules",
+        lowStock: "Stock bas",
+        reminders: "Rappels",
+        tbOr: "OR",
+        tbDocs: "Docs",
+        tbCash: "Caisse",
+        tbStock: "Stock",
+        tbRem: "WhatsApp",
+        tOr: "Ordres de réparation",
+        tDocs: "Factures & Devis",
+        tCash: "Mouvements de caisse",
+        tStock: "Alertes stock bas",
+        tRem: "Rappels clients",
+        empty: "Aucune donnée dans cette section.",
+        noSync: "En attente de la première synchro PC.",
+        synced: "Synchro",
+        wa: "WhatsApp",
+        errBad: "Code ou PIN incorrect",
+      },
+    };
+
+    const STATUS_MAP = {
+      en_attente: ["b-wait", "في الانتظار", "En attente"],
+      en_cours: ["b-prog", "قيد الإصلاح", "En cours"],
+      pret: ["b-ok", "جاهزة", "Prêt"],
+      livre: ["b-ok", "مُسلّمة", "Livré"],
+      annule: ["b-bad", "ملغى", "Annulé"],
+      paye: ["b-ok", "مدفوعة", "Payée"],
+      partiel: ["b-wait", "جزئي", "Partielle"],
+      accepte: ["b-ok", "مقبول", "Accepté"],
+      envoye: ["b-prog", "مُرسل", "Envoyé"],
+      brouillon: ["", "مسودة", "Brouillon"],
+      refuse: ["b-bad", "مرفوض", "Refusé"],
+    };
+
+    function fmt(n, cur = "DH") {
+      return Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " " + cur;
+    }
+
+    function waLink(phone, text) {
+      const p = String(phone || "").replace(/\D/g, "");
+      if (!p) return "";
+      const intl = p.startsWith("0") ? "212" + p.slice(1) : p;
+      return `https://wa.me/${intl}?text=${encodeURIComponent(text || "")}`;
+    }
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "FR" : "عربي";
+      document.getElementById("garageCity").textContent = (payload?.garage?.city || "") || t.sub;
+      document.getElementById("tLoginTitle").textContent = t.loginTitle;
+      document.getElementById("tLoginSub").textContent = t.loginSub;
+      document.getElementById("tCodeLabel").textContent = t.codeLabel;
+      document.getElementById("tPinLabel").textContent = t.pinLabel;
+      document.getElementById("loginBtn").textContent = t.loginBtn;
+      document.getElementById("tKpiIn").textContent = t.kpiIn;
+      document.getElementById("tKpiBal").textContent = t.kpiBal;
+      document.getElementById("tKpiBalSub").textContent = t.kpiBalSub;
+      document.getElementById("tKpiCred").textContent = t.kpiCred;
+      document.getElementById("tKpiCredSub").textContent = t.kpiCredSub;
+      document.getElementById("tKpiOr").textContent = t.kpiOr;
+      document.getElementById("tKpiOrSub").textContent = t.kpiOrSub;
+      document.getElementById("tbOr").textContent = t.tbOr;
+      document.getElementById("tbDocs").textContent = t.tbDocs;
+      document.getElementById("tbCash").textContent = t.tbCash;
+      document.getElementById("tbStock").textContent = t.tbStock;
+      document.getElementById("tbRem").textContent = t.tbRem;
+      if (payload) renderDash();
+    }
+
+    function toggleLang() {
+      lang = lang === "ar" ? "fr" : "ar";
+      localStorage.setItem("gpa_mobile_lang", lang);
+      applyLang();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("loginError");
+      el.textContent = msg;
+      el.style.display = msg ? "block" : "none";
+    }
+
+    async function fetchSnapshot(code, pin) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_garage_snapshot`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+        },
+        body: JSON.stringify({ p_garage_code: code.trim().toUpperCase(), p_viewer_pin: pin.trim() }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    async function doLogin() {
+      const code = document.getElementById("codeInput").value.trim();
+      const pin = document.getElementById("pinInput").value.trim();
+      if (!code || !pin) return showError(I18N[lang].errBad);
+      showError("");
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      try {
+        const json = await fetchSnapshot(code, pin);
+        if (!json?.ok) {
+          showError(json?.error || I18N[lang].errBad);
+          return;
+        }
+        localStorage.setItem(CREDS_KEY, JSON.stringify({ code: code.toUpperCase(), pin }));
+        payload = json;
+        showDashboard();
+      } catch (e) {
+        showError("Connexion impossible. Vérifiez Internet.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function refreshData() {
+      const raw = localStorage.getItem(CREDS_KEY);
+      if (!raw) return;
+      const { code, pin } = JSON.parse(raw);
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "…";
+      try {
+        const json = await fetchSnapshot(code, pin);
+        if (json?.ok) {
+          payload = json;
+          renderDash();
+        }
+      } finally {
+        btn.textContent = "↻";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(CREDS_KEY);
+      payload = null;
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("tabsBar").classList.add("hidden");
+      document.getElementById("refreshBtn").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+      document.getElementById("tabsBar").classList.remove("hidden");
+      document.getElementById("refreshBtn").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      renderDash();
+    }
+
+    function statusBadge(st) {
+      const m = STATUS_MAP[st] || ["", st || "—", st || "—"];
+      return `<span class="badge ${m[0]}">${lang === "ar" ? m[1] : m[2]}</span>`;
+    }
+
+    function renderDash() {
+      const t = I18N[lang];
+      const g = payload.garage || {};
+      const d = payload.data;
+      document.getElementById("garageName").textContent = g.garage_name || "Garage Pro Auto";
+      document.getElementById("garageCity").textContent = g.city || t.sub;
+      document.getElementById("codeBadge").textContent = g.garage_code || "";
+
+      if (!d) {
+        document.getElementById("syncText").textContent = t.noSync;
+        document.getElementById("tabBody").innerHTML = `<div class="empty">${t.noSync}</div>`;
+        return;
+      }
+
+      const dt = g.last_synced_at ? new Date(g.last_synced_at) : null;
+      document.getElementById("syncText").textContent = dt
+        ? `${t.synced}: ${dt.toLocaleDateString("fr-FR")} ${dt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
+        : t.synced;
+
+      const s = d.summary || {};
+      const cur = s.currency || "DH";
+      document.getElementById("kpiIn").textContent = fmt(s.today_in, cur);
+      document.getElementById("kpiOutSub").textContent = `${t.kpiOutPrefix}: ${fmt(s.today_out, cur)}`;
+      document.getElementById("kpiBal").textContent = fmt(s.cash_balance, cur);
+      document.getElementById("kpiCred").textContent = fmt(s.total_credit, cur);
+      document.getElementById("kpiOr").textContent = String(s.open_or_count ?? 0);
+
+      document.getElementById("pillClients").textContent = `${t.clients}: ${d.clients_count ?? 0}`;
+      document.getElementById("pillVehicles").textContent = `${t.vehicles}: ${d.vehicles_count ?? 0}`;
+      document.getElementById("pillStock").textContent = `${t.lowStock}: ${s.low_stock_count ?? 0}`;
+      document.getElementById("pillRem").textContent = `${t.reminders}: ${s.pending_reminders_count ?? 0}`;
+
+      const titles = { or: t.tOr, docs: t.tDocs, cash: t.tCash, stock: t.tStock, rem: t.tRem };
+      document.getElementById("tabTitle").textContent = titles[activeTab];
+
+      const body = document.getElementById("tabBody");
+      let html = "";
+
+      if (activeTab === "or") {
+        const list = d.repair_orders || [];
+        if (!list.length) html = `<div class="empty">${t.empty}</div>`;
+        else html = list.map((r) => {
+          const link = waLink(r.client_phone, `Bonjour ${r.client_name || ""}, suivi ${r.or_number} (${r.plate_number || ""})`);
+          return `<div class="item">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${r.or_number} — ${r.client_name || "—"}</div>
+                <div class="item-sub">${r.brand || ""} ${r.model || ""} • ${r.plate_number || "—"} • ${Number(r.entry_km || 0).toLocaleString("fr-FR")} km</div>
+                ${r.customer_request ? `<div class="item-sub">${r.customer_request}</div>` : ""}
+              </div>
+              ${statusBadge(r.status)}
+            </div>
+            <div class="item-foot">
+              <span style="font-size:11px;color:#94a3b8">${String(r.entry_date || "").slice(0, 10)}</span>
+              ${link ? `<a class="wa-btn" href="${link}" target="_blank">WhatsApp</a>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+      } else if (activeTab === "docs") {
+        const list = d.documents || [];
+        if (!list.length) html = `<div class="empty">${t.empty}</div>`;
+        else html = list.map((doc) => `<div class="item">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${doc.doc_number} — ${doc.client_name || "—"}</div>
+              <div class="item-sub">${doc.issue_date || ""} • ${doc.plate_number || ""}</div>
+            </div>
+            ${statusBadge(doc.status)}
+          </div>
+          <div class="item-foot">
+            <strong style="color:#f59e0b">${fmt(doc.total_ttc, cur)}</strong>
+            ${Number(doc.balance_due) > 0 ? `<span style="font-size:12px;color:#f87171">${lang === "ar" ? "الباقي" : "Reste"}: ${fmt(doc.balance_due, cur)}</span>` : `<span style="font-size:12px;color:#10b981">OK</span>`}
+          </div>
+        </div>`).join("");
+      } else if (activeTab === "cash") {
+        const list = d.cash_transactions || [];
+        if (!list.length) html = `<div class="empty">${t.empty}</div>`;
+        else html = list.map((tx) => {
+          const isIn = tx.tx_type === "in";
+          return `<div class="item">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${tx.label || tx.category}</div>
+                <div class="item-sub">${String(tx.tx_date || "").slice(0, 16)}</div>
+              </div>
+              <strong class="${isIn ? "c-emerald" : "c-red"}">${isIn ? "+" : "-"} ${fmt(tx.amount, cur)}</strong>
+            </div>
+          </div>`;
+        }).join("");
+      } else if (activeTab === "stock") {
+        const list = d.low_stock_parts || [];
+        if (!list.length) html = `<div class="empty">${t.empty}</div>`;
+        else html = list.map((p) => `<div class="item">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${p.name}</div>
+              <div class="item-sub">${p.internal_ref || "—"} • ${p.location || "—"}</div>
+            </div>
+            <span class="badge b-bad">${p.stock_qty} / min ${p.min_stock_alert}</span>
+          </div>
+        </div>`).join("");
+      } else if (activeTab === "rem") {
+        const list = d.reminders || [];
+        if (!list.length) html = `<div class="empty">${t.empty}</div>`;
+        else html = list.map((r) => {
+          const link = waLink(r.client_phone, `Bonjour ${r.client_name || ""}, rappel ${r.reminder_type} (${r.plate_number || ""})`);
+          return `<div class="item">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${r.client_name || "—"} — ${r.reminder_type}</div>
+                <div class="item-sub">${r.plate_number || ""} • ${r.due_date || ""}</div>
+              </div>
+              ${link ? `<a class="wa-btn" href="${link}" target="_blank">${t.wa}</a>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      body.innerHTML = html;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab").forEach((el) => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+      renderDash();
+    }
+
+    // Auto-login if saved
+    (async function init() {
+      applyLang();
+      const raw = localStorage.getItem(CREDS_KEY);
+      if (raw) {
+        try {
+          const { code, pin } = JSON.parse(raw);
+          const json = await fetchSnapshot(code, pin);
+          if (json?.ok) {
+            payload = json;
+            showDashboard();
+          }
+        } catch {
+          // keep login visible
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
