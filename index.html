@@ -474,7 +474,7 @@
     }
 
     function viewDashboard() {
-      const today = new Date().toISOString().slice(0, 10);
+      const _now = new Date(); const today = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, "0")}-${String(_now.getDate()).padStart(2, "0")}`;
       const openOr = DB.repair_orders.filter((o) => ["en_attente", "en_cours", "pret"].includes(o.status)).length;
       const devisN = DB.documents.filter((d) => d.doc_type === "devis").length;
       const facN = DB.documents.filter((d) => d.doc_type === "facture").length;
