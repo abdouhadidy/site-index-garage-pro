@@ -425,6 +425,15 @@
       document.getElementById("sbEmail").textContent = session.email || "";
       applyLang();
       refreshAll();
+      if (!window.__garageAutoRefresh) {
+        window.__garageAutoRefresh = setInterval(() => {
+          const modalOpen = document.getElementById("modalOverlay")?.style.display === "flex";
+          const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+          if (session && garageId && !document.hidden && !modalOpen && !typing) {
+            refreshAll();
+          }
+        }, 12000);
+      }
     }
 
     function go(page) { activePage = page; searchQ = ""; printDocId = null; toggleDrawer(false); renderNav(); renderPage(); }
@@ -658,21 +667,33 @@
 
     function viewStock() {
       const q = searchQ.toLowerCase();
-      const list = DB.parts.filter((p) => `${p.name} ${p.internal_ref} ${p.brand}`.toLowerCase().includes(q));
+      const list = DB.parts.filter((p) => `${p.name} ${p.internal_ref || ""} ${p.oem_ref || ""} ${p.brand || ""}`.toLowerCase().includes(q));
+      const totalValue = DB.parts.reduce((a, p) => a + (Number(p.stock_qty || 0) * Number(p.purchase_price_ht || 0)), 0);
+      const lowCount = DB.parts.filter((p) => Number(p.stock_qty || 0) <= Number(p.min_stock_alert || 0)).length;
       return `
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+          <div class="card"><div class="kpi-lbl">${t("Pièces enregistrées", "القطع المسجلة")}</div><div class="kpi-val">${DB.parts.length}</div></div>
+          <div class="card"><div class="kpi-lbl">${t("Valeur du stock (HT)", "قيمة المخزون (HT)")}</div><div class="kpi-val" style="color:var(--emerald)">${fmt(totalValue)}</div></div>
+          <div class="card"><div class="kpi-lbl">${t("Alertes stock bas", "تنبيهات قرب النفاد")}</div><div class="kpi-val" style="color:${lowCount > 0 ? "var(--rose)" : "var(--slate)"}">${lowCount}</div></div>
+        </div>
         <div class="toolbar">
-          <input class="inp" style="max-width:340px" placeholder="${t("Rechercher pièce, réf...", "ابحث عن قطعة أو مرجع...")}" value="${esc(searchQ)}" oninput="searchQ=this.value;renderPage()" />
-          <button class="btn btn-dark" onclick="openPartModal()">+ ${t("Nouvelle pièce", "قطعة جديدة")}</button>
+          <input class="inp" style="max-width:360px" placeholder="${t("Rechercher pièce, réf OEM, marque...", "ابحث عن قطعة، رقم OEM، أو ماركة...")}" value="${esc(searchQ)}" oninput="searchQ=this.value;renderPage()" />
+          <button class="btn btn-dark" onclick="openPartModal()">+ ${t("Nouvelle pièce", "إضافة قطعة")}</button>
         </div>
         <div class="card" style="padding:0"><div class="tbl-wrap"><table>
-          <thead><tr><th>${t("Réf", "المرجع")}</th><th>${t("Désignation", "القطعة")}</th><th>${t("Achat HT", "الشراء")}</th><th>${t("Vente HT", "البيع")}</th><th>${t("Stock", "الكمية")}</th><th>${t("Actions", "إجراءات")}</th></tr></thead>
+          <thead><tr><th>${t("Réf / OEM", "مرجع OEM")}</th><th>${t("Désignation", "الاسم / الوصف")}</th><th>${t("Marque", "الماركة")}</th><th>${t("Achat HT", "ثمن الشراء HT")}</th><th>${t("Vente HT", "ثمن البيع HT")}</th><th>${t("Marge", "الهامش")}</th><th>${t("Stock", "الكمية")}</th><th>${t("Actions", "إجراءات")}</th></tr></thead>
           <tbody>${list.length ? list.map((p) => {
             const low = Number(p.stock_qty) <= Number(p.min_stock_alert);
+            const buy = Number(p.purchase_price_ht || 0);
+            const sell = Number(p.sale_price_ht || 0);
+            const margin = sell > 0 ? Math.round(((sell - buy) / sell) * 100) : 0;
             return `<tr>
-              <td dir="ltr">${esc(p.internal_ref || "—")}</td>
+              <td dir="ltr">${esc(p.oem_ref || p.internal_ref || "—")}</td>
               <td><strong>${esc(p.name)}</strong><div class="kpi-sub">${esc(p.location || "")}</div></td>
-              <td>${fmt(p.purchase_price_ht)}</td>
-              <td><strong>${fmt(p.sale_price_ht)}</strong></td>
+              <td>${esc(p.brand || "—")}</td>
+              <td>${fmt(buy)}</td>
+              <td><strong>${fmt(sell)}</strong></td>
+              <td style="font-weight:700;color:${margin >= 0 ? "var(--emerald)" : "var(--rose)"}">${margin >= 0 ? "+" : ""}${margin}%</td>
               <td><span class="badge ${low ? "b-bad" : "b-ok"}">${p.stock_qty} ${esc(p.unit || "U")}</span></td>
               <td style="white-space:nowrap">
                 <button class="btn btn-light" style="padding:4px 8px" onclick="adjStock(${p.id}, -1)">-</button>
@@ -680,7 +701,7 @@
                 <button class="btn btn-rose" style="padding:4px 8px" onclick="delPart(${p.id})">🗑</button>
               </td>
             </tr>`;
-          }).join("") : `<tr><td colspan="6" class="empty">${t("Stock vide", "المخزون فارغ")}</td></tr>`}</tbody>
+          }).join("") : `<tr><td colspan="8" class="empty">${t("Stock vide", "المخزون فارغ")}</td></tr>`}</tbody>
         </table></div></div>`;
     }
 
