@@ -706,26 +706,68 @@
     }
 
     function viewCaisse() {
-      const bal = DB.cash_transactions.reduce((a, b) => a + (b.tx_type === "in" ? Number(b.amount || 0) : -Number(b.amount || 0)), 0);
+      const totalIn = DB.cash_transactions.filter((x) => x.tx_type === "in").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalOut = DB.cash_transactions.filter((x) => x.tx_type !== "in").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const bal = totalIn - totalOut;
       const credits = DB.documents.filter((d) => d.doc_type === "facture" && Number(d.balance_due) > 0);
-      const credSum = credits.reduce((a, b) => a + Number(b.balance_due || 0), 0);
+      const clientMap = new Map(DB.clients.map((c) => [c.id, c]));
+
       return `
-        <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
-          <div class="card" style="background:var(--navy);color:#fff"><div class="kpi-lbl" style="color:#94a3b8">${t("Solde Caisse", "رصيد الصندوق")}</div><div class="kpi-val" style="color:var(--emerald)">${fmt(bal)}</div></div>
-          <div class="card"><div class="kpi-lbl">${t("Crédits clients non soldés", "كريدي الزبناء")}</div><div class="kpi-val" style="color:var(--rose)">${fmt(credSum)}</div></div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+          <div class="card">
+            <div class="kpi-lbl" style="color:var(--emerald)">↗ ${t("Total entrées", "مجموع المداخيل")}</div>
+            <div class="kpi-val" style="color:var(--emerald)">${fmt(totalIn)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl" style="color:var(--rose)">↘ ${t("Total sorties", "مجموع المصاريف")}</div>
+            <div class="kpi-val" style="color:var(--rose)">${fmt(totalOut)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl">${t("Solde net caisse", "الرصيد الصافي للصندوق")}</div>
+            <div class="kpi-val">${fmt(bal)}</div>
+          </div>
         </div>
-        <div class="toolbar">
-          <strong>${t("Journal de caisse", "حركات الصندوق")}</strong>
-          <button class="btn btn-amber" onclick="openCashModal()">+ ${t("Mouvement caisse", "إضافة حركة")}</button>
-        </div>
-        <div class="card" style="padding:0"><div class="tbl-wrap"><table>
-          <thead><tr><th>${t("Date", "التاريخ")}</th><th>${t("Libellé", "الوصف")}</th><th>${t("Montant", "المبلغ")}</th></tr></thead>
-          <tbody>${DB.cash_transactions.length ? DB.cash_transactions.map((x) => `<tr>
-            <td dir="ltr">${esc(String(x.tx_date || "").slice(0, 16))}</td>
-            <td><strong>${esc(x.label)}</strong></td>
-            <td style="font-weight:800;color:${x.tx_type === "in" ? "var(--emerald)" : "var(--rose)"}">${x.tx_type === "in" ? "+" : "-"} ${fmt(x.amount)}</td>
-          </tr>`).join("") : `<tr><td colspan="3" class="empty">${t("Aucun mouvement", "لا توجد حركات")}</td></tr>`}</tbody>
-        </table></div></div>`;
+        <div class="grid-2" style="align-items:start">
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0">
+              <strong style="font-size:14px">${t("Journal de caisse", "سجل الصندوق")}</strong>
+              <button class="btn btn-dark" onclick="openCashModal()">+ ${t("Entrée / Sortie", "مدخول / مصروف")}</button>
+            </div>
+            <div>
+              ${DB.cash_transactions.length ? DB.cash_transactions.map((x) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #f1f5f9">
+                  <div>
+                    <div style="font-weight:700;font-size:13px">${esc(x.label)}</div>
+                    <div class="kpi-sub" dir="ltr">${esc(String(x.tx_date || "").slice(0, 16))} • ${esc(x.category || t("vente / service", "بيع / خدمة"))}</div>
+                  </div>
+                  <div style="font-weight:800;white-space:nowrap;color:${x.tx_type === "in" ? "var(--emerald)" : "var(--rose)"}" dir="ltr">${x.tx_type === "in" ? "+" : "-"}${fmt(x.amount)}</div>
+                </div>
+              `).join("") : `<div class="empty">${t("Aucun mouvement", "لا توجد حركات")}</div>`}
+            </div>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="padding:14px 16px;border-bottom:1px solid #e2e8f0">
+              <strong style="font-size:14px">${t("Crédits clients", "كريدي الزبناء")} (${credits.length})</strong>
+            </div>
+            <div>
+              ${credits.length ? credits.map((d) => {
+                const c = clientMap.get(d.client_id);
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #f1f5f9;cursor:pointer" onclick="openPayModal(${d.id})">
+                    <div>
+                      <div style="font-weight:700;font-size:13px">${esc(c?.full_name || "—")}</div>
+                      <div class="kpi-sub" dir="ltr">${esc(d.doc_number)} • ${esc(String(d.issue_date || "").slice(0, 10))}</div>
+                    </div>
+                    <div style="text-align:left">
+                      <div style="font-weight:800;color:var(--rose)" dir="ltr">${fmt(d.balance_due)}</div>
+                      <div class="kpi-sub" dir="ltr">/ ${fmt(d.total_ttc)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div class="empty">${t("Aucun crédit en cours", "لا توجد ديون غير مؤداة")}</div>`}
+            </div>
+          </div>
+        </div>`;
     }
 
     function viewReminders() {
