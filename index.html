@@ -1013,16 +1013,33 @@
     async function delPart(id) { if (!confirm(t("Supprimer ?", "حذف؟"))) return; await dbDelete("parts", id); await refreshAll(); }
 
     function openCashModal() {
-      openModal(t("Mouvement de caisse", "حركة صندوق"), `<form onsubmit="saveCash(event)">
-        <label class="lbl">${t("Type", "النوع")}</label><select class="inp" id="tx_t"><option value="in">${t("Entrée (+)", "مدخول (+)")}</option><option value="out">${t("Sortie (-)", "مصروف (-)")}</option></select>
-        <label class="lbl" style="margin-top:8px">${t("Libellé *", "الوصف *")}</label><input class="inp" id="tx_l" required />
-        <label class="lbl" style="margin-top:8px">${t("Montant (DH) *", "المبلغ (DH) *")}</label><input class="inp" type="number" step="0.01" dir="ltr" id="tx_a" required />
-        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Enregistrer", "حفظ")}</button>
+      openModal(t("Ajouter un mouvement de caisse", "إضافة حركة جديدة بالصندوق"), `<form onsubmit="saveCash(event)">
+        <label class="lbl">${t("Type", "النوع")}</label>
+        <select class="inp" id="tx_t">
+          <option value="in">${t("Entrée (+)", "مدخول (+)")}</option>
+          <option value="out">${t("Sortie (-)", "مصروف (-)")}</option>
+        </select>
+        <label class="lbl" style="margin-top:10px">${t("Catégorie", "التصنيف")}</label>
+        <select class="inp" id="tx_c">
+          <option value="achat_piece">${t("Achat pièce", "شراء قطعة")}</option>
+          <option value="vente">${t("Vente / Service", "بيع / خدمة")}</option>
+          <option value="loyer">${t("Loyer / Charges", "كراء / مصاريف عامة")}</option>
+          <option value="salaire">${t("Salaires", "رواتب")}</option>
+          <option value="autre">${t("Autre", "أخرى")}</option>
+        </select>
+        <label class="lbl" style="margin-top:10px">${t("Libellé / Motif *", "البيان / السبب *")}</label>
+        <input class="inp" id="tx_l" placeholder="${t("Ex: Achat filtre urgent", "مثال: شراء فلتر مستعجل")}" required />
+        <label class="lbl" style="margin-top:10px">${t("Montant (DH) *", "المبلغ (درهم) *")}</label>
+        <input class="inp" type="number" step="0.01" dir="ltr" id="tx_a" value="0" required />
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-dark" type="submit">💾 ${t("Confirmer", "تأكيد")}</button>
+          <button class="btn btn-light" type="button" onclick="closeModal()">${t("Annuler", "إلغاء")}</button>
+        </div>
       </form>`);
     }
     async function saveCash(e) {
       e.preventDefault();
-      await dbInsert("cash_transactions", { tx_type: tx_t.value, category: tx_t.value === "in" ? "vente" : "depense", label: tx_l.value.trim(), amount: Number(tx_a.value) });
+      await dbInsert("cash_transactions", { tx_type: tx_t.value, category: tx_c.value, label: tx_l.value.trim(), amount: Number(tx_a.value) });
       closeModal(); toast(t("Enregistré", "تم الحفظ")); await refreshAll();
     }
 
