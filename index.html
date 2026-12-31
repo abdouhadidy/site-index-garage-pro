@@ -5,760 +5,1012 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Garage Pro" />
-  <title>Garage Pro Auto — Cloud Mobile & Tablet</title>
+  <meta name="apple-mobile-web-app-title" content="Garage Pro Auto" />
+  <title>Garage Pro Auto — Gestion Mécanique Maroc (Cloud)</title>
   <style>
     :root {
-      --navy: #0f172a;
-      --navy-2: #1e293b;
-      --amber: #f59e0b;
-      --amber-d: #d97706;
-      --emerald: #10b981;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --card: #162033;
-      --border: #26334a;
+      --navy: #0f172a; --navy-2: #1e293b; --slate-50: #f8fafc; --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0; --slate-400: #94a3b8; --slate-500: #64748b; --slate-700: #334155;
+      --slate-900: #0f172a; --amber: #f59e0b; --amber-d: #d97706; --emerald: #10b981;
+      --emerald-bg: #ecfdf5; --rose: #e11d48; --rose-bg: #fff1f2; --blue: #2563eb; --blue-bg: #eff6ff;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; background: var(--navy); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
-      min-height: 100vh;
-    }
-    .app { max-width: 720px; margin: 0 auto; min-height: 100vh; padding-bottom: 88px; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--amber), var(--amber-d));
-      color: var(--navy); font-weight: 900; font-size: 14px;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .brand-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-actions { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
-    .icon-btn {
-      background: var(--navy-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .content { padding: 14px 16px; }
-    .login-box {
-      margin: 34px 16px 0; background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 24px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .login-box h1 { margin: 0 0 6px; font-size: 20px; }
-    .login-box p { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-    .mode-switch { display: flex; gap: 8px; margin-bottom: 16px; }
-    .mode-btn {
-      flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--navy); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .mode-btn.active { background: var(--amber); color: var(--navy); border-color: var(--amber); }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%; background: var(--navy); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 13px; font-size: 14px; outline: none; margin-bottom: 12px;
-      font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--amber); }
-    .btn-primary {
-      width: 100%; background: linear-gradient(135deg, var(--amber), var(--amber-d));
-      color: var(--navy); border: none; border-radius: 12px;
-      padding: 13px 16px; font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .btn-primary:disabled { opacity: 0.6; }
-    .btn-sm {
-      background: var(--amber); color: var(--navy); border: none; border-radius: 9px;
-      padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .error-msg, .ok-msg {
-      border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; display: none;
-    }
-    .error-msg { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .ok-msg { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .sync-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11px; color: var(--muted); margin-bottom: 12px;
-      background: var(--card); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 10px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; margin-inline-end: 6px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
-    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .kpi-val { font-size: 18px; font-weight: 900; }
-    .kpi-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
-    .c-emerald { color: var(--emerald); } .c-amber { color: var(--amber); } .c-red { color: #f87171; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; gap: 8px; }
-    .section-title { font-size: 13px; font-weight: 800; color: var(--amber); }
-    .item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
-    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .item-title { font-weight: 800; font-size: 14px; }
-    .item-sub { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
-    .item-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
-    .badge { padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--navy-2); color: var(--text); white-space: nowrap; }
-    .b-wait { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .b-prog { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
-    .b-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .b-bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .wa-btn {
-      background: #16a34a; color: #fff; text-decoration: none;
-      padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: 700;
-    }
-    .empty {
-      text-align: center; color: var(--muted); font-size: 13px;
-      background: var(--card); border: 1px dashed var(--border);
-      border-radius: 14px; padding: 26px 16px;
-    }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); z-index: 50;
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    @media (min-width: 600px) { .modal-bg { align-items: center; padding: 16px; } }
-    .modal {
-      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px 20px 0 0; padding: 20px; max-height: 90vh; overflow-y: auto;
-    }
-    @media (min-width: 600px) { .modal { border-radius: 20px; } }
-    .modal h3 { margin: 0 0 14px; font-size: 16px; color: var(--amber); }
-    .tabs {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
-      max-width: 720px; margin: 0 auto;
-    }
-    .tab {
-      background: none; border: none; color: var(--muted);
-      font-size: 10px; font-weight: 700; display: flex; flex-direction: column;
-      align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px; border-radius: 10px; min-width: 52px;
-    }
-    .tab .ico { font-size: 17px; }
-    .tab.active { color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; background: var(--slate-50); color: var(--slate-900); }
+    button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-wrap { min-height: 100vh; background: #020617; color: #fff; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { width: 100%; max-width: 440px; background: var(--navy); border: 1px solid #1e293b; border-radius: 22px; padding: 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,.45); }
+    .auth-logo { width: 46px; height: 46px; border-radius: 13px; background: var(--amber); color: var(--navy); font-weight: 900; display: grid; place-items: center; font-size: 16px; }
+    .auth-tabs { display: flex; gap: 8px; margin: 18px 0 14px; }
+    .auth-tab { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #334155; background: #020617; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .auth-tab.active { background: var(--amber); color: var(--navy); border-color: var(--amber); }
+    .auth-input { width: 100%; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 11px; padding: 11px 13px; font-size: 14px; margin: 5px 0 12px; outline: none; }
+    .auth-input:focus { border-color: var(--amber); }
+
+    /* Shell Layout */
+    .shell { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar {
+      width: 256px; flex-shrink: 0; background: var(--navy); color: #f1f5f9;
+      display: flex; flex-direction: column; z-index: 40; transition: transform .2s ease;
+    }
+    .sb-head { padding: 18px 16px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 11px; }
+    .sb-logo { width: 38px; height: 38px; border-radius: 11px; background: var(--amber); color: var(--navy); font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+    .sb-nav { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 10px; border: none; background: transparent; color: #cbd5e1;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: start;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+    .nav-btn.active { background: var(--amber); color: var(--navy); font-weight: 800; }
+    .sb-foot { padding: 12px; border-top: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px; }
+    .sb-lang { width: 100%; padding: 8px; border-radius: 9px; border: none; background: #1e293b; color: var(--amber); font-weight: 800; font-size: 12px; cursor: pointer; }
+    .sb-out { width: 100%; padding: 7px; border-radius: 9px; border: 1px solid #334155; background: transparent; color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .overlay { position: fixed; inset: 0; background: rgba(2,6,23,.55); z-index: 35; }
+    .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--slate-200);
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .tb-title { font-size: 18px; font-weight: 800; margin: 0; line-height: 1.2; }
+    .tb-sub { font-size: 11px; color: var(--slate-500); margin-top: 2px; }
+    .tb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-btn { display: none; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--slate-200); background: #fff; font-size: 16px; cursor: pointer; }
+    .page { flex: 1; overflow-y: auto; padding: 18px; }
+
+    /* Mobile Drawer */
+    @media (max-width: 960px) {
+      .menu-btn { display: inline-flex; align-items: center; }
+      .sidebar { position: fixed; inset-block: 0; }
+      html[dir="rtl"] .sidebar { right: 0; transform: translateX(100%); }
+      html[dir="ltr"] .sidebar { left: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0) !important; }
+      .hide-sm { display: none !important; }
+      .page { padding: 12px; }
+    }
+
+    /* Components */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .btn-amber { background: var(--amber); color: var(--navy); }
+    .btn-amber:hover { background: var(--amber-d); color: #fff; }
+    .btn-dark { background: var(--navy); color: #fff; }
+    .btn-light { background: #fff; border-color: var(--slate-200); color: var(--slate-700); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-rose { background: var(--rose-bg); border-color: #fecdd3; color: var(--rose); }
+    .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-lbl { font-size: 12px; color: var(--slate-500); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 900; margin-top: 6px; }
+    .kpi-sub { font-size: 11px; color: var(--slate-400); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .wf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 700px) { .wf-grid { grid-template-columns: repeat(2, 1fr); } }
+    .wf-box { border: 1px solid var(--slate-200); background: var(--slate-50); border-radius: 11px; padding: 11px; cursor: pointer; }
+    .wf-box:hover { border-color: var(--amber); background: #fffbeb; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .inp { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 11px; font-size: 13px; background: #fff; color: var(--slate-900); outline: none; }
+    .inp:focus { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(245,158,11,.2); }
+    .lbl { display: block; font-size: 11px; font-weight: 700; color: var(--slate-700); margin-bottom: 4px; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: start; padding: 10px 12px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); font-size: 11px; color: var(--slate-500); font-weight: 700; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-wait { background: #fef3c7; color: #92400e; }
+    .b-prog { background: var(--blue-bg); color: var(--blue); }
+    .b-ok { background: var(--emerald-bg); color: #047857; }
+    .b-bad { background: var(--rose-bg); color: var(--rose); }
+    .b-gray { background: var(--slate-100); color: var(--slate-700); }
+    .plate { display: inline-block; border: 2px solid var(--navy); border-radius: 6px; padding: 2px 8px; font-weight: 800; font-size: 12px; background: #fff; direction: ltr; }
+    .wa { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px; background: #16a34a; color: #fff; text-decoration: none; font-size: 11px; font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .col-2 { grid-column: span 2; }
+    @media (max-width: 600px) { .col-2 { grid-column: span 1; } }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.58); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 25px 60px rgba(0,0,0,.35); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .err { background: var(--rose-bg); color: var(--rose); border: 1px solid #fecdd3; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .ok { background: var(--emerald-bg); color: #047857; border: 1px solid #a7f3d0; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .empty { text-align: center; padding: 34px 16px; color: var(--slate-500); font-size: 13px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 90; box-shadow: 0 10px 25px rgba(0,0,0,.3); }
+
+    /* Print A4 */
+    @media print {
+      .no-print { display: none !important; }
+      body, html, .shell, .main-col, .page { height: auto !important; overflow: visible !important; background: #fff !important; }
+      .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+    .a4 { max-width: 794px; margin: 0 auto; background: #fff; padding: 28px; border: 1px solid var(--slate-200); border-radius: 12px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <div class="logo">GP</div>
-        <div style="min-width:0">
-          <div class="brand-title" id="garageName">Garage Pro Auto</div>
-          <div class="brand-sub" id="garageSub">Cloud Mobile & Tablet</div>
+  <!-- Auth View -->
+  <div id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="auth-logo">GP</div>
+          <div>
+            <div style="font-size:18px;font-weight:900">Garage Pro Auto</div>
+            <div style="font-size:11px;color:#94a3b8" id="authSub">Cloud • PC • Tablette • Mobile</div>
+          </div>
         </div>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="langBtn" onclick="toggleLang()">FR</button>
-        <button class="icon-btn hidden" id="refreshBtn" onclick="loadAllData()">↻</button>
-        <button class="icon-btn hidden" id="logoutBtn" onclick="logout()">⎋</button>
-      </div>
-    </div>
-
-    <!-- Auth View -->
-    <div id="loginView" class="login-box">
-      <h1 id="tLoginTitle">دخول لحساب الكاراج</h1>
-      <p id="tLoginSub">استعمل نفس البريد الإلكتروني (Gmail) وكلمة السر ديال برنامج الـ PC باش تلقى نفس الزبناء والفواتير والصندوق.</p>
-      <div class="mode-switch">
-        <button class="mode-btn active" id="mLoginBtn" onclick="setAuthMode('login')">تسجيل الدخول</button>
-        <button class="mode-btn" id="mSignupBtn" onclick="setAuthMode('signup')">إنشاء حساب جديد</button>
-      </div>
-      <div id="loginError" class="error-msg"></div>
-      <div id="loginOk" class="ok-msg"></div>
-      <div id="signupFields" class="hidden">
-        <label id="tGarageLbl">اسم الكاراج</label>
-        <input id="garageInput" type="text" value="Garage Pro Auto" />
-        <label id="tCityLbl">المدينة</label>
-        <input id="cityInput" type="text" value="Casablanca" />
-      </div>
-      <label id="tEmailLbl">البريد الإلكتروني (Gmail)</label>
-      <input id="emailInput" dir="ltr" type="email" placeholder="garage@gmail.com" autocomplete="email" />
-      <label id="tPassLbl">كلمة السر</label>
-      <input id="passInput" dir="ltr" type="password" placeholder="••••••" autocomplete="current-password" />
-      <button class="btn-primary" id="authBtn" onclick="submitAuth()">دخول</button>
-    </div>
-
-    <!-- Dashboard View -->
-    <div id="dashView" class="content hidden">
-      <div class="sync-bar">
-        <span><span class="dot"></span><span id="userEmailLbl" dir="ltr">—</span></span>
-        <span id="syncTimeLbl" dir="ltr">—</span>
+        <button class="btn btn-light" style="padding:5px 10px" onclick="toggleLang()" id="authLangBtn">FR</button>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label" id="tKpiIn">مداخيل اليوم</div>
-          <div class="kpi-val c-emerald" id="kpiIn">0 DH</div>
-          <div class="kpi-sub" id="kpiOutSub">المصاريف: 0 DH</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label" id="tKpiBal">رصيد الصندوق</div>
-          <div class="kpi-val" id="kpiBal">0 DH</div>
-          <div class="kpi-sub" id="tKpiBalSub">الرصيد الصافي</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label" id="tKpiCred">كريدي الزبناء</div>
-          <div class="kpi-val c-red" id="kpiCred">0 DH</div>
-          <div class="kpi-sub" id="tKpiCredSub">فواتير غير مؤداة</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label" id="tKpiOr">أوامر الإصلاح</div>
-          <div class="kpi-val c-amber" id="kpiOr">0</div>
-          <div class="kpi-sub" id="kpiClientsSub">الزبناء: 0</div>
-        </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="atLogin" onclick="setAuthMode('login')">تسجيل الدخول</button>
+        <button class="auth-tab" id="atSignup" onclick="setAuthMode('signup')">إنشاء حساب جديد</button>
       </div>
 
-      <div class="section-head">
-        <div class="section-title" id="tabTitle">أوامر الإصلاح</div>
-        <button class="btn-sm hidden" id="addBtn" onclick="openAddModal()">+ جديد</button>
-      </div>
-      <div id="tabBody"></div>
-    </div>
+      <div id="authErr" class="err hidden"></div>
+      <div id="authOk" class="ok hidden"></div>
 
-    <!-- Add Modal -->
-    <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
-      <div class="modal">
-        <h3 id="modalTitle">إضافة</h3>
-        <div id="modalError" class="error-msg"></div>
-        <div id="modalFields"></div>
-        <div style="display:flex;gap:8px;margin-top:6px">
-          <button class="btn-primary" id="modalSaveBtn" onclick="submitModal()">حفظ</button>
-          <button class="icon-btn" style="padding:12px 16px" onclick="closeModal()">إلغاء</button>
+      <form onsubmit="submitAuth(event)">
+        <div id="signupBox" class="hidden">
+          <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lGname">اسم الكاراج</label>
+          <input class="auth-input" id="auGname" value="Garage Pro Auto" />
+          <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lCity">المدينة</label>
+          <input class="auth-input" id="auCity" value="Casablanca" />
         </div>
-      </div>
-    </div>
-
-    <!-- Bottom Nav -->
-    <div id="tabsBar" class="tabs hidden">
-      <button class="tab active" data-tab="or" onclick="switchTab('or')"><span class="ico">🔧</span><span id="tbOr">OR</span></button>
-      <button class="tab" data-tab="clients" onclick="switchTab('clients')"><span class="ico">👥</span><span id="tbClients">الزبناء</span></button>
-      <button class="tab" data-tab="docs" onclick="switchTab('docs')"><span class="ico">📄</span><span id="tbDocs">الفواتير</span></button>
-      <button class="tab" data-tab="cash" onclick="switchTab('cash')"><span class="ico">💰</span><span id="tbCash">الصندوق</span></button>
-      <button class="tab" data-tab="stock" onclick="switchTab('stock')"><span class="ico">📦</span><span id="tbStock">المخزون</span></button>
+        <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lEmail">البريد الإلكتروني (Gmail)</label>
+        <input class="auth-input" id="auEmail" type="email" dir="ltr" required placeholder="garage@gmail.com" />
+        <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lPass">كلمة السر</label>
+        <input class="auth-input" id="auPass" type="password" dir="ltr" required minlength="6" placeholder="••••••" />
+        <button class="btn btn-amber" style="width:100%;padding:12px;font-size:14px" id="auBtn" type="submit">دخول</button>
+      </form>
     </div>
   </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="shell hidden">
+    <div id="sbOverlay" class="overlay hidden no-print" onclick="toggleDrawer(false)"></div>
+
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sb-head">
+        <div class="sb-logo" id="sbLogo">GP</div>
+        <div style="min-width:0">
+          <div id="sbName" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Garage Pro Auto</div>
+          <div id="sbSub" style="font-size:11px;color:#94a3b8">تسيير الكاراج - المغرب</div>
+        </div>
+      </div>
+      <nav id="sbNav" class="sb-nav"></nav>
+      <div class="sb-foot">
+        <button class="sb-lang" onclick="toggleLang()" id="sbLangBtn">Français</button>
+        <div id="sbEmail" dir="ltr" style="font-size:11px;color:#94a3b8;text-align:center;overflow:hidden;text-overflow:ellipsis"></div>
+        <button class="sb-out" onclick="logout()" id="sbOutBtn">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar no-print">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+          <div style="min-width:0">
+            <h1 class="tb-title" id="pageTitle">لوحة التحكم</h1>
+            <div class="tb-sub" id="pageSub">Casablanca</div>
+          </div>
+        </div>
+        <div class="tb-actions">
+          <button class="btn btn-light" onclick="refreshAll()" title="Refresh" id="btnRefresh">↻</button>
+          <button class="btn btn-dark hide-sm" onclick="openOrModal()" id="btnQuickOr">+ أمر إصلاح جديد</button>
+          <button class="btn btn-amber hide-sm" onclick="openDocModal('devis')" id="btnQuickDev">+ عرض سعر جديد</button>
+        </div>
+      </header>
+
+      <main id="pageBody" class="page"></main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBg" class="modal-bg hidden no-print" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="mTitle">—</h3>
+        <button class="btn btn-light" style="padding:4px 10px" onclick="closeModal()">✕</button>
+      </div>
+      <div id="mErr" class="err hidden"></div>
+      <div id="mBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden no-print"></div>
 
   <script>
     const SUPABASE_URL = "https://kwgdxjnnqoyxoodtdgau.supabase.co";
     const SUPABASE_KEY = "sb_publishable_jk3S0IXoETidcgntv6r1eA_fKMI-XkP";
-    const SESSION_KEY = "gpa_cloud_session_v2";
+    const SESS_KEY = "gpa_web_session_v3";
 
-    let lang = localStorage.getItem("gpa_mobile_lang") || "ar";
+    let lang = localStorage.getItem("gpa_lang") || "ar";
+    let isAr = () => lang === "ar";
+    let t = (fr, ar) => (isAr() ? ar : fr);
+
     let authMode = "login";
-    let activeTab = "or";
     let session = null;
     let garageId = "";
-    let state = { settings: null, clients: [], vehicles: [], repair_orders: [], documents: [], cash_transactions: [], parts: [] };
+    let activePage = "dashboard";
+    let selectedClientId = null;
+    let searchQ = "";
+    let printDocId = null;
 
-    const STATUS_MAP = {
-      en_attente: ["b-wait", "في الانتظار", "En attente"],
-      en_cours: ["b-prog", "قيد الإصلاح", "En cours"],
-      pret: ["b-ok", "جاهزة", "Prêt"],
-      livre: ["b-ok", "مُسلّمة", "Livré"],
-      annule: ["b-bad", "ملغى", "Annulé"],
-      paye: ["b-ok", "مدفوعة", "Payée"],
-      partiel: ["b-wait", "جزئي", "Partielle"],
-      accepte: ["b-ok", "مقبول", "Accepté"],
-      envoye: ["b-prog", "مُرسل", "Envoyé"],
-      brouillon: ["", "مسودة", "Brouillon"],
+    let DB = {
+      settings: { garage_name: "Garage Pro Auto", city: "Casablanca", address: "", phone: "", email: "", ice: "", identifiant_fiscal: "", rc: "", patente: "", cnss: "", rib: "", default_tva_rate: 20, tva_enabled: true, currency: "DH", logo_base64: "", invoice_footer: "Merci pour votre confiance." },
+      clients: [], vehicles: [], suppliers: [], parts: [], repair_orders: [], documents: [], document_items: [], payments: [], cash_transactions: [], reminders: [],
     };
 
-    const T = {
-      ar: {
-        loginTitle: "دخول لحساب الكاراج",
-        loginSub: "استعمل نفس الإيميل (Gmail) وكلمة السر ديال برنامج الـ PC باش تلقى نفس الزبناء والفواتير والصندوق.",
-        mLogin: "تسجيل الدخول", mSignup: "إنشاء حساب جديد",
-        garageLbl: "اسم الكاراج", cityLbl: "المدينة", emailLbl: "البريد الإلكتروني (Gmail)", passLbl: "كلمة السر",
-        btnLogin: "دخول", btnSignup: "إنشاء الحساب",
-        kpiIn: "مداخيل اليوم", kpiOut: "المصاريف", kpiBal: "رصيد الصندوق", kpiBalSub: "الرصيد الصافي",
-        kpiCred: "كريدي الزبناء", kpiCredSub: "فواتير غير مؤداة", kpiOr: "أوامر الإصلاح", clients: "الزبناء",
-        tbOr: "OR", tbClients: "الزبناء", tbDocs: "الفواتير", tbCash: "الصندوق", tbStock: "المخزون",
-        tOr: "أوامر الإصلاح (OR)", tClients: "الزبناء والسيارات", tDocs: "الفواتير والعروض", tCash: "حركة الصندوق", tStock: "المخزون والقطع",
-        empty: "لا توجد بيانات بعد — دير « مزامنة كاملة الآن » من الـ PC أو أضف من هنا.",
-        addClient: "+ زبون", addCash: "+ حركة", addOr: "+ OR",
-        wa: "واتساب",
-      },
-      fr: {
-        loginTitle: "Connexion espace garage",
-        loginSub: "Utilisez le même Email (Gmail) et mot de passe que sur votre PC pour retrouver toutes vos données.",
-        mLogin: "Connexion", mSignup: "Créer un compte",
-        garageLbl: "Nom du garage", cityLbl: "Ville", emailLbl: "Email (Gmail)", passLbl: "Mot de passe",
-        btnLogin: "Se connecter", btnSignup: "Créer le compte",
-        kpiIn: "Entrées du jour", kpiOut: "Sorties", kpiBal: "Solde caisse", kpiBalSub: "Net cumulé",
-        kpiCred: "Crédits clients", kpiCredSub: "Reste à encaisser", kpiOr: "Ordres (OR)", clients: "Clients",
-        tbOr: "OR", tbClients: "Clients", tbDocs: "Docs", tbCash: "Caisse", tbStock: "Stock",
-        tOr: "Ordres de réparation", tClients: "Clients & Véhicules", tDocs: "Factures & Devis", tCash: "Caisse", tStock: "Stock & Pièces",
-        empty: "Aucune donnée pour le moment — lancez la synchro depuis le PC ou ajoutez ici.",
-        addClient: "+ Client", addCash: "+ Caisse", addOr: "+ OR",
-        wa: "WhatsApp",
-      },
+    const NAV = [
+      { id: "dashboard", icon: "▦", fr: "Tableau de bord", ar: "لوحة التحكم" },
+      { id: "or", icon: "🔧", fr: "Ordres de Rép. (OR)", ar: "أوامر الإصلاح (OR)" },
+      { id: "clients", icon: "👥", fr: "Clients & Véhicules", ar: "الزبناء والسيارات" },
+      { id: "devis", icon: "📄", fr: "Devis", ar: "عروض الأسعار (Devis)" },
+      { id: "bc", icon: "🛒", fr: "Bons de Commande", ar: "طلبات الشراء (BC)" },
+      { id: "factures", icon: "🧾", fr: "Factures & Avoirs", ar: "الفواتير والإشعارات" },
+      { id: "stock", icon: "📦", fr: "Stock & Pièces", ar: "المخزون والقطع" },
+      { id: "caisse", icon: "💰", fr: "Caisse & Crédits", ar: "الصندوق والكريدي" },
+      { id: "rappels", icon: "🔔", fr: "Rappels WhatsApp", ar: "تذكيرات واتساب" },
+      { id: "settings", icon: "⚙️", fr: "Paramètres", ar: "الإعدادات" },
+    ];
+
+    const ST_BADGE = {
+      en_attente: ["b-wait", "En attente", "في الانتظار"],
+      en_cours: ["b-prog", "En cours", "قيد الإصلاح"],
+      pret: ["b-ok", "Prêt", "جاهزة"],
+      livre: ["b-ok", "Livré", "مُسلّمة"],
+      annule: ["b-bad", "Annulé", "ملغى"],
+      brouillon: ["b-gray", "Brouillon", "مسودة"],
+      envoye: ["b-prog", "Envoyé", "مُرسل"],
+      accepte: ["b-ok", "Accepté", "مقبول"],
+      refuse: ["b-bad", "Refusé", "مرفوض"],
+      partiel: ["b-wait", "Partielle", "جزئي"],
+      paye: ["b-ok", "Payée", "مدفوعة"],
+      pending: ["b-wait", "À envoyer", "قيد الانتظار"],
+      sent: ["b-prog", "Envoyé", "تم الإرسال"],
+      done: ["b-ok", "Fait", "مكتمل"],
     };
 
-    function fmt(n, cur = "DH") {
-      return Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " " + cur;
-    }
-
-    function waLink(phone, text) {
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmt = (n) => Number(n || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + (DB.settings.currency || "DH");
+    const badge = (st) => { const m = ST_BADGE[st] || ["b-gray", st, st]; return `<span class="badge ${m[0]}">${esc(t(m[1], m[2]))}</span>`; };
+    const waUrl = (phone, msg) => {
       const p = String(phone || "").replace(/\D/g, "");
       if (!p) return "";
-      const intl = p.startsWith("0") ? "212" + p.slice(1) : p;
-      return `https://wa.me/${intl}?text=${encodeURIComponent(text || "")}`;
+      return `https://wa.me/${p.startsWith("0") ? "212" + p.slice(1) : p}?text=${encodeURIComponent(msg || "")}`;
+    };
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    };
+
+    const hdr = (tok) => ({ "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${tok || SUPABASE_KEY}` });
+
+    async function refreshSessionToken() {
+      if (!session?.refresh_token) return false;
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: hdr(), body: JSON.stringify({ refresh_token: session.refresh_token }) });
+      if (!r.ok) return false;
+      const d = await r.json();
+      if (!d.access_token) return false;
+      session = { access_token: d.access_token, refresh_token: d.refresh_token, email: d.user?.email || session.email };
+      localStorage.setItem(SESS_KEY, JSON.stringify({ ...session, garageId }));
+      return true;
     }
 
-    function headers(token) {
-      return {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${token || SUPABASE_KEY}`,
-      };
+    async function req(path, opts = {}) {
+      let r = await fetch(`${SUPABASE_URL}${path}`, { ...opts, headers: { ...hdr(session?.access_token), ...(opts.headers || {}) } });
+      if (r.status === 401 && await refreshSessionToken()) {
+        r = await fetch(`${SUPABASE_URL}${path}`, { ...opts, headers: { ...hdr(session?.access_token), ...(opts.headers || {}) } });
+      }
+      if (!r.ok) throw new Error(await r.text());
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : null;
     }
+
+    const dbSelect = (table, q = "") => req(`/rest/v1/${table}?garage_id=eq.${garageId}${q}`);
+    const dbInsert = (table, body) => req(`/rest/v1/${table}`, { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ ...body, garage_id: garageId }) });
+    const dbUpdate = (table, id, body, pk = "id") => req(`/rest/v1/${table}?garage_id=eq.${garageId}&${pk}=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(body) });
+    const dbDelete = (table, id) => req(`/rest/v1/${table}?garage_id=eq.${garageId}&id=eq.${id}`, { method: "DELETE" });
+    const nextDocNum = (prefix) => req(`/rest/v1/rpc/next_doc_number`, { method: "POST", body: JSON.stringify({ p_garage_id: garageId, p_doc_type: prefix }) });
 
     function applyLang() {
-      const t = T[lang];
       document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      document.getElementById("langBtn").textContent = lang === "ar" ? "FR" : "عربي";
-      document.getElementById("tLoginTitle").textContent = t.loginTitle;
-      document.getElementById("tLoginSub").textContent = t.loginSub;
-      document.getElementById("mLoginBtn").textContent = t.mLogin;
-      document.getElementById("mSignupBtn").textContent = t.mSignup;
-      document.getElementById("tGarageLbl").textContent = t.garageLbl;
-      document.getElementById("tCityLbl").textContent = t.cityLbl;
-      document.getElementById("tEmailLbl").textContent = t.emailLbl;
-      document.getElementById("tPassLbl").textContent = t.passLbl;
-      document.getElementById("authBtn").textContent = authMode === "login" ? t.btnLogin : t.btnSignup;
-      document.getElementById("tKpiIn").textContent = t.kpiIn;
-      document.getElementById("tKpiBal").textContent = t.kpiBal;
-      document.getElementById("tKpiBalSub").textContent = t.kpiBalSub;
-      document.getElementById("tKpiCred").textContent = t.kpiCred;
-      document.getElementById("tKpiCredSub").textContent = t.kpiCredSub;
-      document.getElementById("tKpiOr").textContent = t.kpiOr;
-      document.getElementById("tbOr").textContent = t.tbOr;
-      document.getElementById("tbClients").textContent = t.tbClients;
-      document.getElementById("tbDocs").textContent = t.tbDocs;
-      document.getElementById("tbCash").textContent = t.tbCash;
-      document.getElementById("tbStock").textContent = t.tbStock;
-      if (session) renderDash();
+      document.documentElement.dir = isAr() ? "rtl" : "ltr";
+      document.getElementById("authLangBtn").textContent = isAr() ? "FR" : "عربي";
+      document.getElementById("sbLangBtn").textContent = isAr() ? "Français" : "العربية";
+      document.getElementById("sbOutBtn").textContent = t("Déconnexion", "تسجيل الخروج");
+      document.getElementById("sbSub").textContent = t("Gestion Mécanique Maroc", "تسيير الكاراج - المغرب");
+      document.getElementById("btnQuickOr").textContent = t("+ Nouvel OR", "+ أمر إصلاح جديد");
+      document.getElementById("btnQuickDev").textContent = t("+ Nouveau Devis", "+ عرض سعر جديد");
+      document.getElementById("atLogin").textContent = t("Connexion", "تسجيل الدخول");
+      document.getElementById("atSignup").textContent = t("Créer un compte", "إنشاء حساب جديد");
+      document.getElementById("lGname").textContent = t("Nom du garage", "اسم الكاراج");
+      document.getElementById("lCity").textContent = t("Ville", "المدينة");
+      document.getElementById("lEmail").textContent = t("Email (Gmail)", "البريد الإلكتروني (Gmail)");
+      document.getElementById("lPass").textContent = t("Mot de passe", "كلمة السر");
+      document.getElementById("auBtn").textContent = authMode === "login" ? t("Se connecter", "دخول") : t("Créer mon compte", "إنشاء الحساب");
+      if (session) { renderNav(); renderPage(); }
     }
-
-    function toggleLang() {
-      lang = lang === "ar" ? "fr" : "ar";
-      localStorage.setItem("gpa_mobile_lang", lang);
-      applyLang();
+    function toggleLang() { lang = isAr() ? "fr" : "ar"; localStorage.setItem("gpa_lang", lang); applyLang(); }
+    function toggleDrawer(open) {
+      document.getElementById("sidebar").classList.toggle("open", open);
+      document.getElementById("sbOverlay").classList.toggle("hidden", !open);
     }
 
     function setAuthMode(m) {
       authMode = m;
-      document.getElementById("mLoginBtn").classList.toggle("active", m === "login");
-      document.getElementById("mSignupBtn").classList.toggle("active", m === "signup");
-      document.getElementById("signupFields").classList.toggle("hidden", m !== "signup");
-      document.getElementById("authBtn").textContent = m === "login" ? T[lang].btnLogin : T[lang].btnSignup;
+      document.getElementById("atLogin").classList.toggle("active", m === "login");
+      document.getElementById("atSignup").classList.toggle("active", m === "signup");
+      document.getElementById("signupBox").classList.toggle("hidden", m !== "signup");
+      document.getElementById("auBtn").textContent = m === "login" ? t("Se connecter", "دخول") : t("Créer mon compte", "إنشاء الحساب");
     }
 
-    function showAuthMsg(err, ok) {
-      const e = document.getElementById("loginError");
-      const o = document.getElementById("loginOk");
-      e.textContent = err || ""; e.style.display = err ? "block" : "none";
-      o.textContent = ok || ""; o.style.display = ok ? "block" : "none";
-    }
-
-    async function ensureGarage(token, name = "Garage Pro Auto", city = "Casablanca") {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_garage_for_current_user`, {
-        method: "POST",
-        headers: headers(token),
-        body: JSON.stringify({ p_garage_name: name, p_city: city }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      return String(await res.json());
-    }
-
-    async function submitAuth() {
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passInput").value;
-      const gname = document.getElementById("garageInput").value.trim() || "Garage Pro Auto";
-      const city = document.getElementById("cityInput").value.trim() || "Casablanca";
-      if (!email || !password) return showAuthMsg("Email & mot de passe requis");
-      showAuthMsg("", "");
-      const btn = document.getElementById("authBtn");
-      btn.disabled = true;
+    async function submitAuth(e) {
+      e.preventDefault();
+      const err = document.getElementById("authErr"), ok = document.getElementById("authOk"), btn = document.getElementById("auBtn");
+      err.classList.add("hidden"); ok.classList.add("hidden"); btn.disabled = true;
       try {
-        const url = authMode === "login"
-          ? `${SUPABASE_URL}/auth/v1/token?grant_type=password`
-          : `${SUPABASE_URL}/auth/v1/signup`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: headers(),
-          body: JSON.stringify({ email, password, data: { garage_name: gname, city } }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error_description || data.msg || data.error || "Erreur Auth");
-
-        if (!data.access_token) {
-          showAuthMsg("", lang === "ar" ? "تم إنشاء الحساب! تحقق من Gmail لتأكيده ثم سجل الدخول." : "Compte créé ! Vérifiez votre Gmail puis connectez-vous.");
-          setAuthMode("login");
-          return;
+        const email = document.getElementById("auEmail").value.trim();
+        const password = document.getElementById("auPass").value;
+        const gname = document.getElementById("auGname").value.trim() || "Garage Pro Auto";
+        const city = document.getElementById("auCity").value.trim() || "Casablanca";
+        const url = authMode === "login" ? `${SUPABASE_URL}/auth/v1/token?grant_type=password` : `${SUPABASE_URL}/auth/v1/signup`;
+        const r = await fetch(url, { method: "POST", headers: hdr(), body: JSON.stringify({ email, password, data: { garage_name: gname, city } }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error_description || d.msg || d.error || "Erreur Auth");
+        if (!d.access_token) {
+          ok.textContent = t("Compte créé ! Confirmez votre email puis connectez-vous.", "تم إنشاء الحساب! أكّد بريدك الإلكتروني ثم سجل الدخول.");
+          ok.classList.remove("hidden"); setAuthMode("login"); return;
         }
-        session = { access_token: data.access_token, refresh_token: data.refresh_token, email: data.user?.email || email };
-        garageId = await ensureGarage(session.access_token, gname, city);
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, garageId }));
-        enterApp();
-      } catch (err) {
-        showAuthMsg(err.message || "Erreur");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function tryRefreshToken() {
-      if (!session?.refresh_token) return false;
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-        method: "POST",
-        headers: headers(),
-        body: JSON.stringify({ refresh_token: session.refresh_token }),
-      });
-      if (!res.ok) return false;
-      const data = await res.json();
-      if (!data.access_token) return false;
-      session = { access_token: data.access_token, refresh_token: data.refresh_token, email: data.user?.email || session.email };
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, garageId }));
-      return true;
-    }
-
-    async function apiGet(table, query = "") {
-      let res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?garage_id=eq.${garageId}${query}`, {
-        headers: headers(session.access_token),
-      });
-      if (res.status === 401 && await tryRefreshToken()) {
-        res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?garage_id=eq.${garageId}${query}`, {
-          headers: headers(session.access_token),
-        });
-      }
-      if (!res.ok) throw new Error(await res.text());
-      return await res.json();
-    }
-
-    async function apiPost(table, body) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-        method: "POST",
-        headers: { ...headers(session.access_token), Prefer: "return=representation" },
-        body: JSON.stringify({ ...body, garage_id: garageId }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      return await res.json();
-    }
-
-    async function loadAllData() {
-      if (!session || !garageId) return;
-      const btn = document.getElementById("refreshBtn");
-      btn.textContent = "…";
-      try {
-        const [st, clients, vehicles, ros, docs, cash, parts] = await Promise.all([
-          apiGet("garage_settings"),
-          apiGet("clients", "&order=id.desc"),
-          apiGet("vehicles", "&order=id.desc"),
-          apiGet("repair_orders", "&order=id.desc&limit=50"),
-          apiGet("documents", "&order=id.desc&limit=60"),
-          apiGet("cash_transactions", "&order=id.desc&limit=60"),
-          apiGet("parts", "&order=stock_qty.asc&limit=60"),
-        ]);
-        state = {
-          settings: st[0] || null,
-          clients: clients || [],
-          vehicles: vehicles || [],
-          repair_orders: ros || [],
-          documents: docs || [],
-          cash_transactions: cash || [],
-          parts: parts || [],
-        };
-        document.getElementById("syncTimeLbl").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-        renderDash();
-      } catch (e) {
-        console.error(e);
-      } finally {
-        btn.textContent = "↻";
-      }
-    }
-
-    function enterApp() {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("dashView").classList.remove("hidden");
-      document.getElementById("tabsBar").classList.remove("hidden");
-      document.getElementById("refreshBtn").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      document.getElementById("userEmailLbl").textContent = session.email || "";
-      loadAllData();
+        session = { access_token: d.access_token, refresh_token: d.refresh_token, email: d.user?.email || email };
+        garageId = String(await req(`/rest/v1/rpc/create_garage_for_current_user`, { method: "POST", body: JSON.stringify({ p_garage_name: gname, p_city: city }) }));
+        localStorage.setItem(SESS_KEY, JSON.stringify({ ...session, garageId }));
+        startApp();
+      } catch (ex) {
+        err.textContent = ex.message || "Erreur"; err.classList.remove("hidden");
+      } finally { btn.disabled = false; }
     }
 
     function logout() {
-      localStorage.removeItem(SESSION_KEY);
-      session = null;
-      garageId = "";
-      document.getElementById("dashView").classList.add("hidden");
-      document.getElementById("tabsBar").classList.add("hidden");
-      document.getElementById("refreshBtn").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
+      localStorage.removeItem(SESS_KEY); session = null; garageId = "";
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
     }
 
-    function statusBadge(st) {
-      const m = STATUS_MAP[st] || ["", st || "—", st || "—"];
-      return `<span class="badge ${m[0]}">${lang === "ar" ? m[1] : m[2]}</span>`;
-    }
-
-    function clientName(id) {
-      const c = state.clients.find((x) => x.id === id);
-      return c ? c.full_name : "—";
-    }
-    function clientPhone(id) {
-      const c = state.clients.find((x) => x.id === id);
-      return c ? (c.whatsapp || c.phone || "") : "";
-    }
-    function vehicleLabel(id) {
-      const v = state.vehicles.find((x) => x.id === id);
-      return v ? `${v.brand || ""} ${v.model || ""} • ${v.plate_number || ""}` : "";
-    }
-
-    function renderDash() {
-      const t = T[lang];
-      const cur = state.settings?.currency || "DH";
-      document.getElementById("garageName").textContent = state.settings?.garage_name || "Garage Pro Auto";
-      document.getElementById("garageSub").textContent = state.settings?.city || "Cloud Sync";
-
-      const today = new Date().toISOString().slice(0, 10);
-      const todayIn = state.cash_transactions.filter((x) => x.tx_type === "in" && String(x.tx_date).slice(0, 10) === today).reduce((a, b) => a + Number(b.amount || 0), 0);
-      const todayOut = state.cash_transactions.filter((x) => x.tx_type === "out" && String(x.tx_date).slice(0, 10) === today).reduce((a, b) => a + Number(b.amount || 0), 0);
-      const bal = state.cash_transactions.reduce((a, b) => a + (b.tx_type === "in" ? Number(b.amount || 0) : -Number(b.amount || 0)), 0);
-      const cred = state.documents.filter((d) => d.doc_type === "facture" && Number(d.balance_due) > 0).reduce((a, b) => a + Number(b.balance_due || 0), 0);
-      const openOr = state.repair_orders.filter((o) => ["en_attente", "en_cours", "pret"].includes(o.status)).length;
-
-      document.getElementById("kpiIn").textContent = fmt(todayIn, cur);
-      document.getElementById("kpiOutSub").textContent = `${t.kpiOut}: ${fmt(todayOut, cur)}`;
-      document.getElementById("kpiBal").textContent = fmt(bal, cur);
-      document.getElementById("kpiCred").textContent = fmt(cred, cur);
-      document.getElementById("kpiOr").textContent = String(openOr);
-      document.getElementById("kpiClientsSub").textContent = `${t.clients}: ${state.clients.length}`;
-
-      const titles = { or: t.tOr, clients: t.tClients, docs: t.tDocs, cash: t.tCash, stock: t.tStock };
-      document.getElementById("tabTitle").textContent = titles[activeTab];
-
-      const addBtn = document.getElementById("addBtn");
-      if (activeTab === "clients") { addBtn.classList.remove("hidden"); addBtn.textContent = t.addClient; }
-      else if (activeTab === "cash") { addBtn.classList.remove("hidden"); addBtn.textContent = t.addCash; }
-      else if (activeTab === "or") { addBtn.classList.remove("hidden"); addBtn.textContent = t.addOr; }
-      else addBtn.classList.add("hidden");
-
-      const body = document.getElementById("tabBody");
-      let html = "";
-
-      if (activeTab === "or") {
-        if (!state.repair_orders.length) html = `<div class="empty">${t.empty}</div>`;
-        else html = state.repair_orders.map((r) => {
-          const ph = clientPhone(r.client_id);
-          const cn = clientName(r.client_id);
-          const vl = vehicleLabel(r.vehicle_id);
-          const link = waLink(ph, `Bonjour ${cn}, suivi ${r.or_number} (${vl})`);
-          return `<div class="item">
-            <div class="item-head">
-              <div>
-                <div class="item-title">${r.or_number} — ${cn}</div>
-                <div class="item-sub">${vl} • ${Number(r.entry_km || 0).toLocaleString("fr-FR")} km</div>
-                ${r.customer_request ? `<div class="item-sub">${r.customer_request}</div>` : ""}
-              </div>
-              ${statusBadge(r.status)}
-            </div>
-            <div class="item-foot">
-              <span style="font-size:11px;color:#94a3b8">${String(r.entry_date || "").slice(0, 10)}</span>
-              ${link ? `<a class="wa-btn" href="${link}" target="_blank">${t.wa}</a>` : ""}
-            </div>
-          </div>`;
-        }).join("");
-      } else if (activeTab === "clients") {
-        if (!state.clients.length) html = `<div class="empty">${t.empty}</div>`;
-        else html = state.clients.map((c) => {
-          const cars = state.vehicles.filter((v) => v.client_id === c.id);
-          const link = waLink(c.whatsapp || c.phone, `Bonjour ${c.full_name}`);
-          return `<div class="item">
-            <div class="item-head">
-              <div>
-                <div class="item-title">${c.full_name}</div>
-                <div class="item-sub" dir="ltr">${c.phone || "—"} ${c.ice ? "• ICE: " + c.ice : ""}</div>
-                ${cars.map((v) => `<div class="item-sub">🚗 ${v.brand} ${v.model} • ${v.plate_number}</div>`).join("")}
-              </div>
-              ${link ? `<a class="wa-btn" href="${link}" target="_blank">${t.wa}</a>` : ""}
-            </div>
-          </div>`;
-        }).join("");
-      } else if (activeTab === "docs") {
-        if (!state.documents.length) html = `<div class="empty">${t.empty}</div>`;
-        else html = state.documents.map((d) => `<div class="item">
-          <div class="item-head">
-            <div>
-              <div class="item-title">${d.doc_number} — ${clientName(d.client_id)}</div>
-              <div class="item-sub">${d.issue_date || ""} • ${vehicleLabel(d.vehicle_id)}</div>
-            </div>
-            ${statusBadge(d.status)}
-          </div>
-          <div class="item-foot">
-            <strong style="color:#f59e0b">${fmt(d.total_ttc, cur)}</strong>
-            ${Number(d.balance_due) > 0 ? `<span style="font-size:12px;color:#f87171">${lang === "ar" ? "الباقي" : "Reste"}: ${fmt(d.balance_due, cur)}</span>` : `<span style="font-size:12px;color:#10b981">OK</span>`}
-          </div>
-        </div>`).join("");
-      } else if (activeTab === "cash") {
-        if (!state.cash_transactions.length) html = `<div class="empty">${t.empty}</div>`;
-        else html = state.cash_transactions.map((x) => {
-          const isIn = x.tx_type === "in";
-          return `<div class="item">
-            <div class="item-head">
-              <div>
-                <div class="item-title">${x.label || x.category}</div>
-                <div class="item-sub">${String(x.tx_date || "").slice(0, 16)}</div>
-              </div>
-              <strong class="${isIn ? "c-emerald" : "c-red"}">${isIn ? "+" : "-"} ${fmt(x.amount, cur)}</strong>
-            </div>
-          </div>`;
-        }).join("");
-      } else if (activeTab === "stock") {
-        if (!state.parts.length) html = `<div class="empty">${t.empty}</div>`;
-        else html = state.parts.map((p) => {
-          const low = Number(p.stock_qty) <= Number(p.min_stock_alert);
-          return `<div class="item">
-            <div class="item-head">
-              <div>
-                <div class="item-title">${p.name}</div>
-                <div class="item-sub">${p.internal_ref || "—"} • ${fmt(p.sale_price_ht, cur)} HT</div>
-              </div>
-              <span class="badge ${low ? "b-bad" : "b-ok"}">${p.stock_qty}</span>
-            </div>
-          </div>`;
-        }).join("");
-      }
-      body.innerHTML = html;
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("active", el.dataset.tab === tab));
-      renderDash();
-    }
-
-    function closeModal() {
-      document.getElementById("modalBg").classList.add("hidden");
-      document.getElementById("modalError").style.display = "none";
-    }
-
-    function openAddModal() {
-      const box = document.getElementById("modalFields");
-      const title = document.getElementById("modalTitle");
-      if (activeTab === "clients") {
-        title.textContent = lang === "ar" ? "إضافة زبون جديد" : "Nouveau Client";
-        box.innerHTML = `
-          <label>${lang === "ar" ? "الاسم الكامل *" : "Nom complet *"}</label><input id="f_name" />
-          <label>${lang === "ar" ? "الهاتف" : "Téléphone"}</label><input id="f_phone" dir="ltr" />
-          <label>${lang === "ar" ? "المدينة" : "Ville"}</label><input id="f_city" value="Casablanca" />
-          <label>${lang === "ar" ? "ICE (اختياري)" : "ICE (optionnel)"}</label><input id="f_ice" dir="ltr" />
-        `;
-      } else if (activeTab === "cash") {
-        title.textContent = lang === "ar" ? "إضافة حركة صندوق" : "Nouveau mouvement caisse";
-        box.innerHTML = `
-          <label>${lang === "ar" ? "النوع" : "Type"}</label>
-          <select id="f_type"><option value="in">${lang === "ar" ? "مدخول (+)" : "Entrée (+)"}</option><option value="out">${lang === "ar" ? "مصروف (-)" : "Sortie (-)"}</option></select>
-          <label>${lang === "ar" ? "الوصف *" : "Libellé *"}</label><input id="f_label" />
-          <label>${lang === "ar" ? "المبلغ (DH) *" : "Montant (DH) *"}</label><input id="f_amount" type="number" step="0.01" dir="ltr" />
-        `;
-      } else if (activeTab === "or") {
-        if (!state.clients.length || !state.vehicles.length) {
-          alert(lang === "ar" ? "أضف زبون وسيارة أولاً من الـ PC أو تبويب الزبناء." : "Ajoutez d'abord un client et un véhicule.");
-          return;
+    async function refreshAll() {
+      if (!session || !garageId) return;
+      const b = document.getElementById("btnRefresh"); b.textContent = "…";
+      try {
+        const [st, clients, vehicles, suppliers, parts, repair_orders, documents, document_items, payments, cash_transactions, reminders] = await Promise.all([
+          dbSelect("garage_settings"),
+          dbSelect("clients", "&order=id.desc"),
+          dbSelect("vehicles", "&order=id.desc"),
+          dbSelect("suppliers", "&order=id.desc"),
+          dbSelect("parts", "&order=id.desc"),
+          dbSelect("repair_orders", "&order=id.desc"),
+          dbSelect("documents", "&order=id.desc"),
+          dbSelect("document_items", "&order=id.asc"),
+          dbSelect("payments", "&order=id.desc"),
+          dbSelect("cash_transactions", "&order=id.desc"),
+          dbSelect("reminders", "&order=due_date.asc"),
+        ]);
+        DB = {
+          settings: st?.[0] || DB.settings,
+          clients: clients || [], vehicles: vehicles || [], suppliers: suppliers || [],
+          parts: parts || [], repair_orders: repair_orders || [], documents: documents || [],
+          document_items: document_items || [], payments: payments || [],
+          cash_transactions: cash_transactions || [], reminders: reminders || [],
+        };
+        document.getElementById("sbName").textContent = DB.settings.garage_name || "Garage Pro Auto";
+        if (DB.settings.logo_base64) {
+          document.getElementById("sbLogo").innerHTML = `<img src="${DB.settings.logo_base64}" style="width:100%;height:100%;object-fit:contain;border-radius:10px;background:#fff;padding:2px" />`;
         }
-        title.textContent = lang === "ar" ? "أمر إصلاح جديد (OR)" : "Nouvel Ordre (OR)";
-        box.innerHTML = `
-          <label>${lang === "ar" ? "السيارة *" : "Véhicule *"}</label>
-          <select id="f_veh">${state.vehicles.map((v) => `<option value="${v.id}" data-cid="${v.client_id}">${v.brand} ${v.model} — ${v.plate_number} (${clientName(v.client_id)})</option>`).join("")}</select>
-          <label>${lang === "ar" ? "الكيلومتراج" : "Kilométrage"}</label><input id="f_km" type="number" dir="ltr" value="0" />
-          <label>${lang === "ar" ? "طلب الزبون / العطل *" : "Demande client *"}</label><textarea id="f_req" rows="3"></textarea>
-        `;
+        if (!selectedClientId && DB.clients[0]) selectedClientId = DB.clients[0].id;
+        renderNav(); renderPage();
+      } catch (e) { toast(t("Erreur réseau", "خطأ في الاتصال")); }
+      finally { b.textContent = "↻"; }
+    }
+
+    function startApp() {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("sbEmail").textContent = session.email || "";
+      applyLang();
+      refreshAll();
+    }
+
+    function go(page) { activePage = page; searchQ = ""; printDocId = null; toggleDrawer(false); renderNav(); renderPage(); }
+
+    function renderNav() {
+      document.getElementById("sbNav").innerHTML = NAV.map((n) => `
+        <button class="nav-btn ${activePage === n.id ? "active" : ""}" onclick="go('${n.id}')">
+          <span style="width:18px;text-align:center">${n.icon}</span>
+          <span>${esc(isAr() ? n.ar : n.fr)}</span>
+        </button>`).join("");
+    }
+
+    const cName = (id) => DB.clients.find((x) => x.id === id)?.full_name || "—";
+    const cObj = (id) => DB.clients.find((x) => x.id === id);
+    const vObj = (id) => DB.vehicles.find((x) => x.id === id);
+    const vLbl = (id) => { const v = vObj(id); return v ? `${v.brand} ${v.model} • ${v.plate_number}` : "—"; };
+
+    function renderPage() {
+      const nav = NAV.find((x) => x.id === activePage) || NAV[0];
+      document.getElementById("pageTitle").textContent = isAr() ? nav.ar : nav.fr;
+      document.getElementById("pageSub").textContent = `${DB.settings.city || "Casablanca"} • ${new Date().toLocaleDateString(isAr() ? "ar-MA" : "fr-FR", { dateStyle: "full" })}`;
+      const el = document.getElementById("pageBody");
+
+      if (printDocId) { el.innerHTML = viewPrintDoc(printDocId); return; }
+
+      switch (activePage) {
+        case "dashboard": el.innerHTML = viewDashboard(); break;
+        case "or": el.innerHTML = viewOr(); break;
+        case "clients": el.innerHTML = viewClients(); break;
+        case "devis": el.innerHTML = viewDocs("devis"); break;
+        case "bc": el.innerHTML = viewDocs("bc"); break;
+        case "factures": el.innerHTML = viewDocs("facture"); break;
+        case "stock": el.innerHTML = viewStock(); break;
+        case "caisse": el.innerHTML = viewCaisse(); break;
+        case "rappels": el.innerHTML = viewReminders(); break;
+        case "settings": el.innerHTML = viewSettings(); break;
       }
+    }
+
+    function viewDashboard() {
+      const today = new Date().toISOString().slice(0, 10);
+      const openOr = DB.repair_orders.filter((o) => ["en_attente", "en_cours", "pret"].includes(o.status)).length;
+      const devisN = DB.documents.filter((d) => d.doc_type === "devis").length;
+      const facN = DB.documents.filter((d) => d.doc_type === "facture").length;
+      const lowStock = DB.parts.filter((p) => Number(p.stock_qty) <= Number(p.min_stock_alert)).length;
+      const unpaid = DB.documents.filter((d) => d.doc_type === "facture" && Number(d.balance_due) > 0).reduce((a, b) => a + Number(b.balance_due || 0), 0);
+      const caisseToday = DB.cash_transactions.filter((x) => String(x.tx_date).slice(0, 10) === today).reduce((a, b) => a + (b.tx_type === "in" ? Number(b.amount || 0) : -Number(b.amount || 0)), 0);
+
+      return `
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-lbl">${t("Ordres ouverts", "أوامر الإصلاح المفتوحة")}</div><div class="kpi-val">${openOr}</div><div class="kpi-sub">${t("En atelier", "نشطة بالورشة")}</div></div>
+          <div class="card"><div class="kpi-lbl">${t("Clients / Véhicules", "الزبناء / السيارات")}</div><div class="kpi-val">${DB.clients.length} / ${DB.vehicles.length}</div><div class="kpi-sub">${t("Base enregistrée", "القاعدة المسجلة")}</div></div>
+          <div class="card"><div class="kpi-lbl">${t("Caisse du jour", "صندوق اليوم")}</div><div class="kpi-val" style="color:var(--emerald)">${fmt(caisseToday)}</div><div class="kpi-sub">${t("Entrées - Sorties", "المداخيل - المصاريف")}</div></div>
+          <div class="card"><div class="kpi-lbl">${t("Crédits clients", "كريدي الزبناء")}</div><div class="kpi-val" style="color:var(--rose)">${fmt(unpaid)}</div><div class="kpi-sub">${t("Factures non soldées", "فواتير غير مؤداة")}</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="font-weight:800;font-size:14px">${t("Cycle de travail Garage Pro", "دورة العمل في Garage Pro")}</div>
+            <div class="wf-grid">
+              <div class="wf-box" onclick="go('or')"><strong>1. ${t("Ordre Rép.", "أمر إصلاح")}</strong><div class="kpi-sub">${openOr} ${t("actifs", "نشط")}</div></div>
+              <div class="wf-box" onclick="go('devis')"><strong>2. ${t("Devis", "عرض سعر")}</strong><div class="kpi-sub">${devisN} ${t("enregistrés", "مسجل")}</div></div>
+              <div class="wf-box" onclick="go('stock')"><strong>3. ${t("Stock / BC", "المخزون")}</strong><div class="kpi-sub">${lowStock} ${t("alertes", "تنبيه")}</div></div>
+              <div class="wf-box" onclick="go('factures')"><strong>4. ${t("Facture", "فاتورة")}</strong><div class="kpi-sub">${facN} ${t("émises", "صادرة")}</div></div>
+            </div>
+          </div>
+          <div class="card" style="font-size:12px">
+            <div style="font-weight:800;font-size:14px;margin-bottom:10px">${t("Infos fiscales (Maroc)", "المعلومات الضريبية (المغرب)")}</div>
+            <div>ICE: <strong dir="ltr">${esc(DB.settings.ice || "—")}</strong></div>
+            <div>IF: <strong dir="ltr">${esc(DB.settings.identifiant_fiscal || "—")}</strong></div>
+            <div>RC: <strong dir="ltr">${esc(DB.settings.rc || "—")}</strong></div>
+            <div>TVA: <strong>${DB.settings.tva_enabled ? DB.settings.default_tva_rate + "%" : t("Non assujetti", "معفى")}</strong></div>
+            <button class="btn btn-light" style="width:100%;margin-top:12px" onclick="go('settings')">${t("Modifier les paramètres", "تعديل الإعدادات")}</button>
+          </div>
+        </div>`;
+    }
+
+    function viewClients() {
+      const q = searchQ.toLowerCase();
+      const list = DB.clients.filter((c) => `${c.full_name} ${c.phone} ${c.ice}`.toLowerCase().includes(q));
+      const sel = DB.clients.find((c) => c.id === selectedClientId) || list[0];
+      const cars = sel ? DB.vehicles.filter((v) => v.client_id === sel.id) : [];
+
+      return `
+        <div class="toolbar">
+          <input class="inp" style="max-width:360px" placeholder="${t("Rechercher client, tél, ICE...", "ابحث عن زبون، هاتف، ICE...")}" value="${esc(searchQ)}" oninput="searchQ=this.value;renderPage()" />
+          <button class="btn btn-dark" onclick="openClientModal()">+ ${t("Nouveau client", "زبون جديد")}</button>
+        </div>
+        <div class="grid-2" style="grid-template-columns:1fr 1.6fr">
+          <div class="card" style="padding:10px">
+            <div style="font-size:12px;font-weight:800;padding:4px 8px 8px">${t("Clients", "الزبناء")} (${list.length})</div>
+            ${list.length ? list.map((c) => {
+              const cn = DB.vehicles.filter((v) => v.client_id === c.id).length;
+              return `<div onclick="selectedClientId=${c.id};renderPage()" style="padding:10px;border-radius:10px;cursor:pointer;margin-bottom:5px;border:1px solid ${sel?.id === c.id ? "var(--amber)" : "var(--slate-100)"};background:${sel?.id === c.id ? "#fffbeb" : "#fff"}">
+                <div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(c.full_name)}</strong><span class="badge b-gray">🚗 ${cn}</span></div>
+                <div class="kpi-sub" dir="ltr">${esc(c.phone || "—")} ${c.ice ? "• ICE: " + esc(c.ice) : ""}</div>
+              </div>`;
+            }).join("") : `<div class="empty">${t("Aucun client", "لا يوجد زبناء")}</div>`}
+          </div>
+          <div class="card">
+            ${sel ? `
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+                <div>
+                  <div style="font-size:18px;font-weight:900">${esc(sel.full_name)} <span class="badge b-prog">${sel.client_type === "societe" ? t("Société", "شركة") : t("Particulier", "فرد")}</span></div>
+                  <div class="kpi-sub" dir="ltr">${esc(sel.phone || "—")} • ${esc(sel.city || "")} ${sel.ice ? "• ICE: " + esc(sel.ice) : ""}</div>
+                </div>
+                <div style="display:flex;gap:6px">
+                  ${sel.phone ? `<a class="wa" target="_blank" href="${waUrl(sel.whatsapp || sel.phone, `Bonjour ${sel.full_name}`)}">WhatsApp</a>` : ""}
+                  <button class="btn btn-rose" onclick="delClient(${sel.id})">🗑</button>
+                </div>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--slate-200);margin:14px 0" />
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <strong>${t("Véhicules", "السيارات")} (${cars.length})</strong>
+                <button class="btn btn-amber" onclick="openVehicleModal(${sel.id})">+ ${t("Ajouter véhicule", "إضافة سيارة")}</button>
+              </div>
+              ${cars.length ? cars.map((v) => `
+                <div style="border:1px solid var(--slate-200);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div>
+                    <strong>${esc(v.brand)} ${esc(v.model)}</strong> <span class="plate">${esc(v.plate_number)}</span>
+                    <div class="kpi-sub">${Number(v.current_km || 0).toLocaleString("fr-FR")} km • ${esc(v.fuel_type)} ${v.next_visite_date ? "• VT: " + esc(v.next_visite_date) : ""}</div>
+                  </div>
+                  <button class="btn btn-rose" onclick="delVehicle(${v.id})">🗑</button>
+                </div>`).join("") : `<div class="empty">${t("Aucun véhicule enregistré", "لا توجد سيارات مسجلة")}</div>`}
+            ` : `<div class="empty">${t("Sélectionnez un client", "اختر زبوناً")}</div>`}
+          </div>
+        </div>`;
+    }
+
+    function viewOr() {
+      const q = searchQ.toLowerCase();
+      const list = DB.repair_orders.filter((o) => `${o.or_number} ${cName(o.client_id)} ${vLbl(o.vehicle_id)} ${o.customer_request}`.toLowerCase().includes(q));
+      return `
+        <div class="toolbar">
+          <input class="inp" style="max-width:340px" placeholder="${t("Rechercher OR, client, matricule...", "ابحث عن OR، زبون، لوحة...")}" value="${esc(searchQ)}" oninput="searchQ=this.value;renderPage()" />
+          <button class="btn btn-dark" onclick="openOrModal()">+ ${t("Nouvel OR", "أمر إصلاح جديد")}</button>
+        </div>
+        <div class="card" style="padding:0"><div class="tbl-wrap"><table>
+          <thead><tr><th>OR</th><th>${t("Client / Véhicule", "الزبون / السيارة")}</th><th>${t("Demande", "الطلب")}</th><th>${t("Statut", "الحالة")}</th><th>${t("Actions", "إجراءات")}</th></tr></thead>
+          <tbody>${list.length ? list.map((o) => {
+            const cl = cObj(o.client_id);
+            const wa = waUrl(cl?.whatsapp || cl?.phone, `Bonjour ${cl?.full_name || ""}, suivi ${o.or_number} (${vLbl(o.vehicle_id)})`);
+            return `<tr>
+              <td><strong>${esc(o.or_number)}</strong><div class="kpi-sub">${esc(String(o.entry_date || "").slice(0, 10))}</div></td>
+              <td><strong>${esc(cl?.full_name || "—")}</strong><div class="kpi-sub">${esc(vLbl(o.vehicle_id))} • ${Number(o.entry_km || 0).toLocaleString("fr-FR")} km</div></td>
+              <td>${esc(o.customer_request || "—")}</td>
+              <td>
+                <select class="inp" style="width:auto;padding:4px 8px;font-size:11px" onchange="updateOrStatus(${o.id}, this.value)">
+                  ${["en_attente","en_cours","pret","livre","annule"].map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${esc(t(ST_BADGE[s][1], ST_BADGE[s][2]))}</option>`).join("")}
+                </select>
+              </td>
+              <td style="white-space:nowrap">
+                ${wa ? `<a class="wa" target="_blank" href="${wa}">WA</a>` : ""}
+                <button class="btn btn-rose" style="padding:5px 8px" onclick="delOr(${o.id})">🗑</button>
+              </td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="5" class="empty">${t("Aucun ordre de réparation", "لا توجد أوامر إصلاح")}</td></tr>`}</tbody>
+        </table></div></div>`;
+    }
+
+    function viewDocs(type) {
+      const list = DB.documents.filter((d) => type === "facture" ? (d.doc_type === "facture" || d.doc_type === "avoir") : d.doc_type === type);
+      const label = type === "devis" ? t("Nouveau Devis", "عرض سعر جديد") : type === "bc" ? t("Nouveau Bon de Commande", "طلب شراء جديد") : t("Nouvelle Facture", "فاتورة جديدة");
+      return `
+        <div class="toolbar">
+          <div style="font-size:13px;font-weight:700">${t("Total", "المجموع")}: <strong>${list.length}</strong></div>
+          <button class="btn btn-amber" onclick="openDocModal('${type}')">+ ${label}</button>
+        </div>
+        <div class="card" style="padding:0"><div class="tbl-wrap"><table>
+          <thead><tr><th>${t("N° Document", "رقم الوثيقة")}</th><th>${t("Date", "التاريخ")}</th><th>${t("Client / Véhicule", "الزبون / السيارة")}</th><th>${t("Total TTC", "المجموع TTC")}</th><th>${t("Reste", "الباقي")}</th><th>${t("Statut", "الحالة")}</th><th>${t("Actions", "إجراءات")}</th></tr></thead>
+          <tbody>${list.length ? list.map((d) => `<tr>
+            <td><strong>${esc(d.doc_number)}</strong></td>
+            <td>${esc(d.issue_date || "")}</td>
+            <td><strong>${esc(cName(d.client_id))}</strong><div class="kpi-sub">${esc(vLbl(d.vehicle_id))}</div></td>
+            <td><strong>${fmt(d.total_ttc)}</strong></td>
+            <td style="color:${Number(d.balance_due) > 0 ? "var(--rose)" : "var(--emerald)"};font-weight:700">${fmt(d.balance_due)}</td>
+            <td>${badge(d.status)}</td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-light" style="padding:5px 8px" onclick="printDocId=${d.id};renderPage()">🖨</button>
+              ${type === "devis" ? `<button class="btn btn-emerald" style="padding:5px 8px" onclick="convertDoc(${d.id},'facture')">⇄ ${t("Facture", "فاتورة")}</button>` : ""}
+              ${d.doc_type === "facture" && Number(d.balance_due) > 0 ? `<button class="btn btn-amber" style="padding:5px 8px" onclick="openPayModal(${d.id})">💵 ${t("Payer", "أداء")}</button>` : ""}
+              <button class="btn btn-rose" style="padding:5px 8px" onclick="delDoc(${d.id})">🗑</button>
+            </td>
+          </tr>`).join("") : `<tr><td colspan="7" class="empty">${t("Aucun document", "لا توجد وثائق")}</td></tr>`}</tbody>
+        </table></div></div>`;
+    }
+
+    function viewPrintDoc(id) {
+      const d = DB.documents.find((x) => x.id === id);
+      if (!d) { printDocId = null; return viewDashboard(); }
+      const cl = cObj(d.client_id);
+      const items = DB.document_items.filter((i) => i.document_id === id);
+      const titleMap = { devis: t("DEVIS", "عرض سعر"), bc: t("BON DE COMMANDE", "طلب شراء"), facture: t("FACTURE", "فاتورة"), avoir: t("AVOIR", "إشعار دائن") };
+      return `
+        <div class="no-print" style="margin-bottom:12px;display:flex;gap:8px">
+          <button class="btn btn-light" onclick="printDocId=null;renderPage()">← ${t("Retour", "رجوع")}</button>
+          <button class="btn btn-dark" onclick="window.print()">🖨 ${t("Imprimer A4 / PDF", "طباعة A4 / PDF")}</button>
+        </div>
+        <div class="a4 print-sheet">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--navy);padding-bottom:14px;margin-bottom:16px">
+            <div>
+              <div style="font-size:20px;font-weight:900">${esc(DB.settings.garage_name)}</div>
+              <div class="kpi-sub">${esc(DB.settings.address)} ${esc(DB.settings.city)}</div>
+              <div class="kpi-sub" dir="ltr">${esc(DB.settings.phone)} ${esc(DB.settings.email)}</div>
+            </div>
+            <div style="text-align:end">
+              <div style="font-size:20px;font-weight:900;color:var(--amber-d)">${titleMap[d.doc_type] || d.doc_type}</div>
+              <div><strong dir="ltr">${esc(d.doc_number)}</strong></div>
+              <div class="kpi-sub">${esc(d.issue_date)}</div>
+            </div>
+          </div>
+          <div style="background:var(--slate-50);padding:12px;border-radius:9px;margin-bottom:16px;font-size:13px">
+            <strong>${esc(cl?.full_name || "—")}</strong> • ${esc(vLbl(d.vehicle_id))}
+            <div class="kpi-sub" dir="ltr">${esc(cl?.phone || "")} ${cl?.ice ? "• ICE: " + esc(cl.ice) : ""}</div>
+          </div>
+          <table>
+            <thead><tr><th>${t("Désignation", "البيان")}</th><th>${t("Qté", "الكمية")}</th><th>${t("PU HT", "ثمن الوحدة")}</th><th>${t("TVA", "TVA")}</th><th>${t("Total TTC", "المجموع TTC")}</th></tr></thead>
+            <tbody>${items.map((it) => `<tr><td>${esc(it.designation)}</td><td>${it.quantity}</td><td>${fmt(it.unit_price_ht)}</td><td>${it.tva_rate}%</td><td><strong>${fmt(it.total_ttc)}</strong></td></tr>`).join("")}</tbody>
+          </table>
+          <div style="margin-top:18px;display:flex;justify-content:flex-end">
+            <div style="width:260px;font-size:13px;line-height:1.9">
+              <div style="display:flex;justify-content:space-between"><span>Total HT</span><strong>${fmt(d.total_ht)}</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>Total TVA</span><strong>${fmt(d.total_tva)}</strong></div>
+              <div style="display:flex;justify-content:space-between;border-top:2px solid var(--navy);padding-top:6px;font-size:15px"><span>TOTAL TTC</span><strong>${fmt(d.total_ttc)}</strong></div>
+            </div>
+          </div>
+          <div style="margin-top:28px;border-top:1px solid var(--slate-200);padding-top:10px;font-size:11px;color:var(--slate-500);text-align:center">
+            ICE: ${esc(DB.settings.ice)} | IF: ${esc(DB.settings.identifiant_fiscal)} | RC: ${esc(DB.settings.rc)} | ${esc(DB.settings.invoice_footer)}
+          </div>
+        </div>`;
+    }
+
+    function viewStock() {
+      const q = searchQ.toLowerCase();
+      const list = DB.parts.filter((p) => `${p.name} ${p.internal_ref} ${p.brand}`.toLowerCase().includes(q));
+      return `
+        <div class="toolbar">
+          <input class="inp" style="max-width:340px" placeholder="${t("Rechercher pièce, réf...", "ابحث عن قطعة أو مرجع...")}" value="${esc(searchQ)}" oninput="searchQ=this.value;renderPage()" />
+          <button class="btn btn-dark" onclick="openPartModal()">+ ${t("Nouvelle pièce", "قطعة جديدة")}</button>
+        </div>
+        <div class="card" style="padding:0"><div class="tbl-wrap"><table>
+          <thead><tr><th>${t("Réf", "المرجع")}</th><th>${t("Désignation", "القطعة")}</th><th>${t("Achat HT", "الشراء")}</th><th>${t("Vente HT", "البيع")}</th><th>${t("Stock", "الكمية")}</th><th>${t("Actions", "إجراءات")}</th></tr></thead>
+          <tbody>${list.length ? list.map((p) => {
+            const low = Number(p.stock_qty) <= Number(p.min_stock_alert);
+            return `<tr>
+              <td dir="ltr">${esc(p.internal_ref || "—")}</td>
+              <td><strong>${esc(p.name)}</strong><div class="kpi-sub">${esc(p.location || "")}</div></td>
+              <td>${fmt(p.purchase_price_ht)}</td>
+              <td><strong>${fmt(p.sale_price_ht)}</strong></td>
+              <td><span class="badge ${low ? "b-bad" : "b-ok"}">${p.stock_qty} ${esc(p.unit || "U")}</span></td>
+              <td style="white-space:nowrap">
+                <button class="btn btn-light" style="padding:4px 8px" onclick="adjStock(${p.id}, -1)">-</button>
+                <button class="btn btn-light" style="padding:4px 8px" onclick="adjStock(${p.id}, 1)">+</button>
+                <button class="btn btn-rose" style="padding:4px 8px" onclick="delPart(${p.id})">🗑</button>
+              </td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="6" class="empty">${t("Stock vide", "المخزون فارغ")}</td></tr>`}</tbody>
+        </table></div></div>`;
+    }
+
+    function viewCaisse() {
+      const bal = DB.cash_transactions.reduce((a, b) => a + (b.tx_type === "in" ? Number(b.amount || 0) : -Number(b.amount || 0)), 0);
+      const credits = DB.documents.filter((d) => d.doc_type === "facture" && Number(d.balance_due) > 0);
+      const credSum = credits.reduce((a, b) => a + Number(b.balance_due || 0), 0);
+      return `
+        <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="card" style="background:var(--navy);color:#fff"><div class="kpi-lbl" style="color:#94a3b8">${t("Solde Caisse", "رصيد الصندوق")}</div><div class="kpi-val" style="color:var(--emerald)">${fmt(bal)}</div></div>
+          <div class="card"><div class="kpi-lbl">${t("Crédits clients non soldés", "كريدي الزبناء")}</div><div class="kpi-val" style="color:var(--rose)">${fmt(credSum)}</div></div>
+        </div>
+        <div class="toolbar">
+          <strong>${t("Journal de caisse", "حركات الصندوق")}</strong>
+          <button class="btn btn-amber" onclick="openCashModal()">+ ${t("Mouvement caisse", "إضافة حركة")}</button>
+        </div>
+        <div class="card" style="padding:0"><div class="tbl-wrap"><table>
+          <thead><tr><th>${t("Date", "التاريخ")}</th><th>${t("Libellé", "الوصف")}</th><th>${t("Montant", "المبلغ")}</th></tr></thead>
+          <tbody>${DB.cash_transactions.length ? DB.cash_transactions.map((x) => `<tr>
+            <td dir="ltr">${esc(String(x.tx_date || "").slice(0, 16))}</td>
+            <td><strong>${esc(x.label)}</strong></td>
+            <td style="font-weight:800;color:${x.tx_type === "in" ? "var(--emerald)" : "var(--rose)"}">${x.tx_type === "in" ? "+" : "-"} ${fmt(x.amount)}</td>
+          </tr>`).join("") : `<tr><td colspan="3" class="empty">${t("Aucun mouvement", "لا توجد حركات")}</td></tr>`}</tbody>
+        </table></div></div>`;
+    }
+
+    function viewReminders() {
+      return `
+        <div class="toolbar">
+          <strong>${t("Rappels WhatsApp", "تذكيرات واتساب")}</strong>
+          <button class="btn btn-dark" onclick="openRemModal()">+ ${t("Nouveau rappel", "تذكير جديد")}</button>
+        </div>
+        <div class="card" style="padding:0"><div class="tbl-wrap"><table>
+          <thead><tr><th>${t("Client / Véhicule", "الزبون / السيارة")}</th><th>${t("Type", "النوع")}</th><th>${t("Échéance", "التاريخ")}</th><th>${t("Statut", "الحالة")}</th><th>${t("Actions", "إجراءات")}</th></tr></thead>
+          <tbody>${DB.reminders.length ? DB.reminders.map((r) => {
+            const cl = cObj(r.client_id);
+            const wa = waUrl(cl?.whatsapp || cl?.phone, r.message || `Bonjour ${cl?.full_name || ""}, rappel ${r.reminder_type} (${vLbl(r.vehicle_id)})`);
+            return `<tr>
+              <td><strong>${esc(cl?.full_name || "—")}</strong><div class="kpi-sub">${esc(vLbl(r.vehicle_id))}</div></td>
+              <td>${esc(r.reminder_type)}</td>
+              <td>${esc(r.due_date || "—")}</td>
+              <td>${badge(r.status)}</td>
+              <td style="white-space:nowrap">
+                ${wa ? `<a class="wa" target="_blank" href="${wa}">WhatsApp</a>` : ""}
+                <button class="btn btn-rose" style="padding:4px 8px" onclick="delRem(${r.id})">🗑</button>
+              </td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="5" class="empty">${t("Aucun rappel", "لا توجد تذكيرات")}</td></tr>`}</tbody>
+        </table></div></div>`;
+    }
+
+    function viewSettings() {
+      const s = DB.settings;
+      return `<form class="card" onsubmit="saveSettings(event)">
+        <div class="form-grid">
+          <div><label class="lbl">${t("Nom du garage *", "اسم الكاراج *")}</label><input class="inp" id="st_name" required value="${esc(s.garage_name)}" /></div>
+          <div><label class="lbl">${t("Ville", "المدينة")}</label><input class="inp" id="st_city" value="${esc(s.city)}" /></div>
+          <div class="col-2"><label class="lbl">${t("Adresse", "العنوان")}</label><input class="inp" id="st_addr" value="${esc(s.address)}" /></div>
+          <div><label class="lbl">${t("Téléphone", "الهاتف")}</label><input class="inp" dir="ltr" id="st_phone" value="${esc(s.phone)}" /></div>
+          <div><label class="lbl">${t("Email", "الإيميل")}</label><input class="inp" dir="ltr" id="st_email" value="${esc(s.email)}" /></div>
+          <div><label class="lbl">ICE</label><input class="inp" dir="ltr" id="st_ice" value="${esc(s.ice)}" /></div>
+          <div><label class="lbl">IF</label><input class="inp" dir="ltr" id="st_if" value="${esc(s.identifiant_fiscal)}" /></div>
+          <div><label class="lbl">RC</label><input class="inp" dir="ltr" id="st_rc" value="${esc(s.rc)}" /></div>
+          <div><label class="lbl">TP / Patente</label><input class="inp" dir="ltr" id="st_tp" value="${esc(s.patente)}" /></div>
+          <div><label class="lbl">CNSS</label><input class="inp" dir="ltr" id="st_cnss" value="${esc(s.cnss)}" /></div>
+          <div><label class="lbl">RIB</label><input class="inp" dir="ltr" id="st_rib" value="${esc(s.rib)}" /></div>
+          <div><label class="lbl">${t("TVA (%)", "نسبة TVA (%)")}</label><input class="inp" type="number" dir="ltr" id="st_tva" value="${esc(s.default_tva_rate)}" /></div>
+          <div style="display:flex;align-items:center;gap:8px;padding-top:18px"><input type="checkbox" id="st_tva_on" ${s.tva_enabled ? "checked" : ""} /><label style="font-size:12px;font-weight:700">${t("Assujetti à la TVA", "خاضع للضريبة TVA")}</label></div>
+          <div class="col-2"><label class="lbl">${t("Pied de page factures", "تذييل الفواتير")}</label><input class="inp" id="st_foot" value="${esc(s.invoice_footer)}" /></div>
+        </div>
+        <button class="btn btn-dark" style="margin-top:14px;padding:10px 22px" type="submit">💾 ${t("Enregistrer", "حفظ الإعدادات")}</button>
+      </form>`;
+    }
+
+    /* Modals & CRUD */
+    function openModal(title, html) {
+      document.getElementById("mTitle").textContent = title;
+      document.getElementById("mBody").innerHTML = html;
+      document.getElementById("mErr").classList.add("hidden");
       document.getElementById("modalBg").classList.remove("hidden");
     }
+    function closeModal() { document.getElementById("modalBg").classList.add("hidden"); }
+    function mErr(msg) { const e = document.getElementById("mErr"); e.textContent = msg; e.classList.remove("hidden"); }
 
-    async function submitModal() {
-      const errEl = document.getElementById("modalError");
-      const btn = document.getElementById("modalSaveBtn");
-      errEl.style.display = "none";
-      btn.disabled = true;
+    function openClientModal() {
+      openModal(t("Nouveau client", "زبون جديد"), `<form onsubmit="saveClient(event)">
+        <div class="form-grid">
+          <div><label class="lbl">${t("Type", "النوع")}</label><select class="inp" id="c_type"><option value="particulier">${t("Particulier", "فرد")}</option><option value="societe">${t("Société", "شركة")}</option></select></div>
+          <div><label class="lbl">${t("Nom complet *", "الاسم الكامل *")}</label><input class="inp" id="c_name" required /></div>
+          <div><label class="lbl">${t("Téléphone", "الهاتف")}</label><input class="inp" dir="ltr" id="c_phone" /></div>
+          <div><label class="lbl">${t("Ville", "المدينة")}</label><input class="inp" id="c_city" value="Casablanca" /></div>
+          <div><label class="lbl">ICE</label><input class="inp" dir="ltr" id="c_ice" /></div>
+          <div><label class="lbl">IF</label><input class="inp" dir="ltr" id="c_if" /></div>
+        </div>
+        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Enregistrer", "حفظ")}</button>
+      </form>`);
+    }
+    async function saveClient(e) {
+      e.preventDefault();
       try {
-        if (activeTab === "clients") {
-          const full_name = document.getElementById("f_name").value.trim();
-          if (!full_name) throw new Error("Nom obligatoire");
-          await apiPost("clients", {
-            client_type: "particulier",
-            full_name,
-            phone: document.getElementById("f_phone").value.trim(),
-            city: document.getElementById("f_city").value.trim(),
-            ice: document.getElementById("f_ice").value.trim(),
-          });
-        } else if (activeTab === "cash") {
-          const label = document.getElementById("f_label").value.trim();
-          const amount = Number(document.getElementById("f_amount").value);
-          if (!label || !amount) throw new Error("Libellé et montant requis");
-          await apiPost("cash_transactions", {
-            tx_type: document.getElementById("f_type").value,
-            category: document.getElementById("f_type").value === "in" ? "vente" : "depense",
-            label,
-            amount,
-          });
-        } else if (activeTab === "or") {
-          const sel = document.getElementById("f_veh");
-          const opt = sel.options[sel.selectedIndex];
-          const vehicle_id = Number(sel.value);
-          const client_id = Number(opt.dataset.cid);
-          const customer_request = document.getElementById("f_req").value.trim();
-          const numRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/next_doc_number`, {
-            method: "POST",
-            headers: headers(session.access_token),
-            body: JSON.stringify({ p_garage_id: garageId, p_doc_type: "OR" }),
-          });
-          const or_number = await numRes.json();
-          await apiPost("repair_orders", {
-            or_number,
-            client_id,
-            vehicle_id,
-            entry_km: Number(document.getElementById("f_km").value || 0),
-            customer_request,
-            status: "en_attente",
-          });
+        const res = await dbInsert("clients", { client_type: c_type.value, full_name: c_name.value.trim(), phone: c_phone.value.trim(), whatsapp: c_phone.value.trim(), city: c_city.value.trim(), ice: c_ice.value.trim(), identifiant_fiscal: c_if.value.trim() });
+        selectedClientId = res?.[0]?.id || selectedClientId;
+        closeModal(); toast(t("Client ajouté", "تمت إضافة الزبون")); await refreshAll();
+      } catch (ex) { mErr(ex.message); }
+    }
+    async function delClient(id) { if (!confirm(t("Supprimer ce client ?", "حذف هذا الزبون؟"))) return; await dbDelete("clients", id); selectedClientId = null; await refreshAll(); }
+
+    function openVehicleModal(cid) {
+      openModal(t("Ajouter un véhicule", "إضافة سيارة"), `<form onsubmit="saveVehicle(event, ${cid})">
+        <div class="form-grid">
+          <div><label class="lbl">${t("Marque *", "الماركة *")}</label><input class="inp" id="v_brand" required placeholder="Dacia" /></div>
+          <div><label class="lbl">${t("Modèle *", "الموديل *")}</label><input class="inp" id="v_model" required placeholder="Logan" /></div>
+          <div><label class="lbl">${t("Matricule *", "اللوحة *")}</label><input class="inp" dir="ltr" id="v_plate" required placeholder="12345 | أ | 1" /></div>
+          <div><label class="lbl">${t("Carburant", "الوقود")}</label><select class="inp" id="v_fuel"><option value="diesel">Diesel</option><option value="essence">Essence</option><option value="hybride">Hybride</option><option value="electrique">Électrique</option></select></div>
+          <div><label class="lbl">${t("Kilométrage", "الكيلومتراج")}</label><input class="inp" type="number" dir="ltr" id="v_km" value="0" /></div>
+          <div><label class="lbl">${t("Prochaine visite", "الفحص التقني")}</label><input class="inp" type="date" id="v_vt" /></div>
+        </div>
+        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Enregistrer", "حفظ")}</button>
+      </form>`);
+    }
+    async function saveVehicle(e, cid) {
+      e.preventDefault();
+      try {
+        await dbInsert("vehicles", { client_id: cid, brand: v_brand.value.trim(), model: v_model.value.trim(), plate_number: v_plate.value.trim(), fuel_type: v_fuel.value, current_km: Number(v_km.value || 0), next_visite_date: v_vt.value || null });
+        closeModal(); toast(t("Véhicule ajouté", "تمت إضافة السيارة")); await refreshAll();
+      } catch (ex) { mErr(ex.message); }
+    }
+    async function delVehicle(id) { if (!confirm(t("Supprimer ce véhicule ?", "حذف هذه السيارة؟"))) return; await dbDelete("vehicles", id); await refreshAll(); }
+
+    function openOrModal() {
+      if (!DB.vehicles.length) { toast(t("Ajoutez d'abord un client et un véhicule", "أضف زبوناً وسيارة أولاً")); go("clients"); return; }
+      openModal(t("Nouvel Ordre de Réparation (OR)", "أمر إصلاح جديد"), `<form onsubmit="saveOr(event)">
+        <div class="form-grid">
+          <div class="col-2"><label class="lbl">${t("Véhicule *", "السيارة *")}</label><select class="inp" id="o_veh">${DB.vehicles.map((v) => `<option value="${v.id}" data-cid="${v.client_id}">${esc(v.brand)} ${esc(v.model)} — ${esc(v.plate_number)} (${esc(cName(v.client_id))})</option>`).join("")}</select></div>
+          <div><label class="lbl">${t("KM entrée", "الكيلومتراج")}</label><input class="inp" type="number" dir="ltr" id="o_km" value="0" /></div>
+          <div><label class="lbl">${t("Statut", "الحالة")}</label><select class="inp" id="o_st"><option value="en_attente">${t("En attente", "في الانتظار")}</option><option value="en_cours">${t("En cours", "قيد الإصلاح")}</option><option value="pret">${t("Prêt", "جاهزة")}</option></select></div>
+          <div class="col-2"><label class="lbl">${t("Demande client *", "طلب الزبون / العطل *")}</label><textarea class="inp" rows="3" id="o_req" required></textarea></div>
+        </div>
+        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Créer OR", "إنشاء الأمر")}</button>
+      </form>`);
+    }
+    async function saveOr(e) {
+      e.preventDefault();
+      try {
+        const sel = o_veh; const cid = Number(sel.options[sel.selectedIndex].dataset.cid);
+        const or_number = await nextDocNum("OR");
+        await dbInsert("repair_orders", { or_number, client_id: cid, vehicle_id: Number(sel.value), entry_km: Number(o_km.value || 0), status: o_st.value, customer_request: o_req.value.trim() });
+        closeModal(); toast(or_number); await refreshAll();
+      } catch (ex) { mErr(ex.message); }
+    }
+    async function updateOrStatus(id, st) { await dbUpdate("repair_orders", id, { status: st }); toast(t("Statut mis à jour", "تم تحديث الحالة")); await refreshAll(); }
+    async function delOr(id) { if (!confirm(t("Supprimer cet OR ?", "حذف هذا الأمر؟"))) return; await dbDelete("repair_orders", id); await refreshAll(); }
+
+    let docLines = [];
+    function openDocModal(type) {
+      docLines = [{ designation: "", quantity: 1, unit_price_ht: 0 }];
+      const tTitle = type === "devis" ? t("Nouveau Devis", "عرض سعر جديد") : type === "bc" ? t("Nouveau BC", "طلب شراء جديد") : t("Nouvelle Facture", "فاتورة جديدة");
+      openModal(tTitle, `<form onsubmit="saveDoc(event, '${type}')">
+        <div class="form-grid" style="margin-bottom:10px">
+          <div><label class="lbl">${t("Client", "الزبون")}</label><select class="inp" id="d_cli">${DB.clients.map((c) => `<option value="${c.id}">${esc(c.full_name)}</option>`).join("")}</select></div>
+          <div><label class="lbl">${t("Véhicule", "السيارة")}</label><select class="inp" id="d_veh"><option value="">—</option>${DB.vehicles.map((v) => `<option value="${v.id}">${esc(v.brand)} ${esc(v.model)} (${esc(v.plate_number)})</option>`).join("")}</select></div>
+        </div>
+        <div id="d_lines"></div>
+        <button type="button" class="btn btn-light" style="margin:8px 0" onclick="docLines.push({designation:'',quantity:1,unit_price_ht:0});renderDocLines()">+ ${t("Ajouter ligne", "إضافة بند")}</button>
+        <div id="d_totals" style="text-align:end;font-size:13px;font-weight:800;margin:8px 0"></div>
+        <button class="btn btn-amber" type="submit">${t("Enregistrer", "حفظ الوثيقة")}</button>
+      </form>`);
+      renderDocLines();
+    }
+    function renderDocLines() {
+      const tva = DB.settings.tva_enabled ? Number(DB.settings.default_tva_rate || 20) : 0;
+      document.getElementById("d_lines").innerHTML = docLines.map((l, i) => `
+        <div style="display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:6px;margin-bottom:6px">
+          <input class="inp" placeholder="${t("Désignation", "البيان")}" value="${esc(l.designation)}" oninput="docLines[${i}].designation=this.value" />
+          <input class="inp" type="number" step="0.01" dir="ltr" value="${l.quantity}" oninput="docLines[${i}].quantity=Number(this.value||0);updateDocTotals()" />
+          <input class="inp" type="number" step="0.01" dir="ltr" placeholder="HT" value="${l.unit_price_ht}" oninput="docLines[${i}].unit_price_ht=Number(this.value||0);updateDocTotals()" />
+          <button type="button" class="btn btn-rose" style="padding:4px 8px" onclick="docLines.splice(${i},1);renderDocLines()">×</button>
+        </div>`).join("");
+      updateDocTotals(tva);
+    }
+    function updateDocTotals() {
+      const tva = DB.settings.tva_enabled ? Number(DB.settings.default_tva_rate || 20) : 0;
+      const ht = docLines.reduce((a, l) => a + l.quantity * l.unit_price_ht, 0);
+      const tv = ht * (tva / 100);
+      document.getElementById("d_totals").innerHTML = `HT: ${fmt(ht)} • TVA (${tva}%): ${fmt(tv)} • TTC: <span style="color:var(--amber-d)">${fmt(ht + tv)}</span>`;
+    }
+    async function saveDoc(e, type) {
+      e.preventDefault();
+      try {
+        const prefix = type === "devis" ? "DEV" : type === "bc" ? "BC" : "FAC";
+        const num = await nextDocNum(prefix);
+        const tva = DB.settings.tva_enabled ? Number(DB.settings.default_tva_rate || 20) : 0;
+        const valid = docLines.filter((l) => l.designation.trim());
+        if (!valid.length) throw new Error(t("Ajoutez au moins une ligne", "أضف بنداً واحداً على الأقل"));
+        const ht = valid.reduce((a, l) => a + l.quantity * l.unit_price_ht, 0);
+        const tv = ht * (tva / 100);
+        const ttc = ht + tv;
+        const doc = (await dbInsert("documents", {
+          doc_type: type, doc_number: num,
+          client_id: d_cli.value ? Number(d_cli.value) : null,
+          vehicle_id: d_veh.value ? Number(d_veh.value) : null,
+          tva_enabled: Boolean(DB.settings.tva_enabled),
+          subtotal_ht: ht, total_ht: ht, total_tva: tv, total_ttc: ttc,
+          amount_paid: 0, balance_due: ttc, status: "brouillon",
+        }))[0];
+        for (let i = 0; i < valid.length; i++) {
+          const l = valid[i]; const lht = l.quantity * l.unit_price_ht;
+          await dbInsert("document_items", { document_id: doc.id, item_type: "piece", designation: l.designation.trim(), quantity: l.quantity, unit_price_ht: l.unit_price_ht, tva_rate: tva, total_ht: lht, total_ttc: lht * (1 + tva / 100), sort_order: i });
         }
-        closeModal();
-        await loadAllData();
-      } catch (e) {
-        errEl.textContent = e.message || "Erreur";
-        errEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-      }
+        closeModal(); toast(num); await refreshAll();
+      } catch (ex) { mErr(ex.message); }
+    }
+    async function convertDoc(id, target) {
+      try {
+        const src = DB.documents.find((x) => x.id === id);
+        if (!src) return;
+        const num = await nextDocNum(target === "facture" ? "FAC" : "BC");
+        const doc = (await dbInsert("documents", { doc_type: target, doc_number: num, parent_doc_id: src.id, client_id: src.client_id, vehicle_id: src.vehicle_id, tva_enabled: src.tva_enabled, subtotal_ht: src.subtotal_ht, total_ht: src.total_ht, total_tva: src.total_tva, total_ttc: src.total_ttc, amount_paid: 0, balance_due: src.total_ttc, status: "envoye" }))[0];
+        const items = DB.document_items.filter((i) => i.document_id === id);
+        for (const it of items) await dbInsert("document_items", { document_id: doc.id, item_type: it.item_type, designation: it.designation, quantity: it.quantity, unit_price_ht: it.unit_price_ht, tva_rate: it.tva_rate, total_ht: it.total_ht, total_ttc: it.total_ttc, sort_order: it.sort_order });
+        toast(num); go("factures"); await refreshAll();
+      } catch (ex) { toast(ex.message); }
+    }
+    async function delDoc(id) { if (!confirm(t("Supprimer ce document ?", "حذف هذه الوثيقة؟"))) return; await dbDelete("documents", id); await refreshAll(); }
+
+    function openPayModal(docId) {
+      const d = DB.documents.find((x) => x.id === docId);
+      openModal(`${t("Paiement", "تسجيل أداء")} — ${d.doc_number}`, `<form onsubmit="savePay(event, ${docId})">
+        <label class="lbl">${t("Montant (DH)", "المبلغ (DH)")}</label>
+        <input class="inp" type="number" step="0.01" dir="ltr" id="p_amt" required max="${d.balance_due}" value="${d.balance_due}" />
+        <label class="lbl" style="margin-top:8px">${t("Mode", "طريقة الأداء")}</label>
+        <select class="inp" id="p_meth"><option value="especes">${t("Espèces", "نقداً")}</option><option value="cheque">${t("Chèque", "شيك")}</option><option value="virement">${t("Virement", "تحويل")}</option><option value="carte">${t("Carte", "بطاقة")}</option></select>
+        <button class="btn btn-emerald" style="margin-top:12px" type="submit">${t("Valider le paiement", "تأكيد الأداء")}</button>
+      </form>`);
+    }
+    async function savePay(e, docId) {
+      e.preventDefault();
+      const d = DB.documents.find((x) => x.id === docId);
+      const amt = Number(p_amt.value);
+      const newPaid = Number(d.amount_paid || 0) + amt;
+      const newBal = Math.max(0, Number(d.total_ttc) - newPaid);
+      await dbInsert("payments", { document_id: docId, direction: "in", amount: amt, method: p_meth.value, status: "encaisse" });
+      await dbInsert("cash_transactions", { tx_type: "in", category: "vente", label: `Paiement ${d.doc_number}`, amount: amt });
+      await dbUpdate("documents", docId, { amount_paid: newPaid, balance_due: newBal, status: newBal <= 0.01 ? "paye" : "partiel" });
+      closeModal(); toast(t("Paiement enregistré !", "تم تسجيل الأداء!")); await refreshAll();
+    }
+
+    function openPartModal() {
+      openModal(t("Nouvelle pièce", "قطعة جديدة"), `<form onsubmit="savePart(event)">
+        <div class="form-grid">
+          <div><label class="lbl">${t("Réf interne", "المرجع")}</label><input class="inp" dir="ltr" id="pt_ref" /></div>
+          <div><label class="lbl">${t("Nom *", "اسم القطعة *")}</label><input class="inp" id="pt_name" required /></div>
+          <div><label class="lbl">${t("Prix achat HT", "ثمن الشراء")}</label><input class="inp" type="number" step="0.01" dir="ltr" id="pt_buy" value="0" /></div>
+          <div><label class="lbl">${t("Prix vente HT", "ثمن البيع")}</label><input class="inp" type="number" step="0.01" dir="ltr" id="pt_sell" value="0" /></div>
+          <div><label class="lbl">${t("Quantité", "الكمية")}</label><input class="inp" type="number" step="0.01" dir="ltr" id="pt_qty" value="1" /></div>
+          <div><label class="lbl">${t("Alerte min", "تنبيه أقل كمية")}</label><input class="inp" type="number" step="0.01" dir="ltr" id="pt_min" value="2" /></div>
+        </div>
+        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Enregistrer", "حفظ")}</button>
+      </form>`);
+    }
+    async function savePart(e) {
+      e.preventDefault();
+      await dbInsert("parts", { internal_ref: pt_ref.value.trim(), name: pt_name.value.trim(), purchase_price_ht: Number(pt_buy.value || 0), sale_price_ht: Number(pt_sell.value || 0), stock_qty: Number(pt_qty.value || 0), min_stock_alert: Number(pt_min.value || 2) });
+      closeModal(); toast(t("Pièce ajoutée", "تمت إضافة القطعة")); await refreshAll();
+    }
+    async function adjStock(id, delta) { const p = DB.parts.find((x) => x.id === id); await dbUpdate("parts", id, { stock_qty: Math.max(0, Number(p.stock_qty) + delta) }); await refreshAll(); }
+    async function delPart(id) { if (!confirm(t("Supprimer ?", "حذف؟"))) return; await dbDelete("parts", id); await refreshAll(); }
+
+    function openCashModal() {
+      openModal(t("Mouvement de caisse", "حركة صندوق"), `<form onsubmit="saveCash(event)">
+        <label class="lbl">${t("Type", "النوع")}</label><select class="inp" id="tx_t"><option value="in">${t("Entrée (+)", "مدخول (+)")}</option><option value="out">${t("Sortie (-)", "مصروف (-)")}</option></select>
+        <label class="lbl" style="margin-top:8px">${t("Libellé *", "الوصف *")}</label><input class="inp" id="tx_l" required />
+        <label class="lbl" style="margin-top:8px">${t("Montant (DH) *", "المبلغ (DH) *")}</label><input class="inp" type="number" step="0.01" dir="ltr" id="tx_a" required />
+        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Enregistrer", "حفظ")}</button>
+      </form>`);
+    }
+    async function saveCash(e) {
+      e.preventDefault();
+      await dbInsert("cash_transactions", { tx_type: tx_t.value, category: tx_t.value === "in" ? "vente" : "depense", label: tx_l.value.trim(), amount: Number(tx_a.value) });
+      closeModal(); toast(t("Enregistré", "تم الحفظ")); await refreshAll();
+    }
+
+    function openRemModal() {
+      if (!DB.clients.length) { toast(t("Ajoutez un client d'abord", "أضف زبوناً أولاً")); return; }
+      openModal(t("Nouveau rappel WhatsApp", "تذكير واتساب جديد"), `<form onsubmit="saveRem(event)">
+        <label class="lbl">${t("Client *", "الزبون *")}</label><select class="inp" id="r_cli">${DB.clients.map((c) => `<option value="${c.id}">${esc(c.full_name)}</option>`).join("")}</select>
+        <label class="lbl" style="margin-top:8px">${t("Type", "النوع")}</label><select class="inp" id="r_type"><option value="vidange">Vidange</option><option value="visite_technique">Visite technique</option><option value="assurance">Assurance</option><option value="credit">Crédit</option></select>
+        <label class="lbl" style="margin-top:8px">${t("Date", "التاريخ")}</label><input class="inp" type="date" id="r_date" />
+        <label class="lbl" style="margin-top:8px">${t("Message", "الرسالة")}</label><textarea class="inp" rows="2" id="r_msg"></textarea>
+        <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Enregistrer", "حفظ")}</button>
+      </form>`);
+    }
+    async function saveRem(e) {
+      e.preventDefault();
+      await dbInsert("reminders", { client_id: Number(r_cli.value), reminder_type: r_type.value, due_date: r_date.value || null, message: r_msg.value.trim(), status: "pending" });
+      closeModal(); toast(t("Rappel créé", "تم إنشاء التذكير")); await refreshAll();
+    }
+    async function delRem(id) { await dbDelete("reminders", id); await refreshAll(); }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      try {
+        await req(`/rest/v1/garage_settings`, {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+          body: JSON.stringify({
+            garage_id: garageId,
+            garage_name: st_name.value.trim(), city: st_city.value.trim(), address: st_addr.value.trim(),
+            phone: st_phone.value.trim(), email: st_email.value.trim(), ice: st_ice.value.trim(),
+            identifiant_fiscal: st_if.value.trim(), rc: st_rc.value.trim(), patente: st_tp.value.trim(),
+            cnss: st_cnss.value.trim(), rib: st_rib.value.trim(),
+            default_tva_rate: Number(st_tva.value || 20), tva_enabled: st_tva_on.checked,
+            invoice_footer: st_foot.value.trim(), updated_at: new Date().toISOString(),
+          }),
+        });
+        toast(t("Paramètres enregistrés !", "تم حفظ الإعدادات!"));
+        await refreshAll();
+      } catch (ex) { toast(ex.message); }
     }
 
     (function init() {
       applyLang();
-      const raw = localStorage.getItem(SESSION_KEY);
+      const raw = localStorage.getItem(SESS_KEY);
       if (raw) {
         try {
-          const saved = JSON.parse(raw);
-          if (saved.access_token && saved.garageId) {
-            session = { access_token: saved.access_token, refresh_token: saved.refresh_token, email: saved.email };
-            garageId = saved.garageId;
-            enterApp();
+          const s = JSON.parse(raw);
+          if (s.access_token && s.garageId) {
+            session = { access_token: s.access_token, refresh_token: s.refresh_token, email: s.email };
+            garageId = s.garageId;
+            startApp();
           }
         } catch {}
       }
