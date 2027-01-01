@@ -873,24 +873,40 @@
     }
     async function delVehicle(id) { if (!confirm(t("Supprimer ce véhicule ?", "حذف هذه السيارة؟"))) return; await dbDelete("vehicles", id); await refreshAll(); }
 
+    function filterOrVehicles() {
+      const cid = Number(document.getElementById("o_cli").value);
+      const vehs = DB.vehicles.filter((v) => Number(v.client_id) === cid);
+      const sel = document.getElementById("o_veh");
+      if (!vehs.length) {
+        sel.innerHTML = `<option value="">${t("Aucun véhicule pour ce client", "لا توجد سيارة مسجلة لهذا الزبون")}</option>`;
+        document.getElementById("o_km").value = 0;
+      } else {
+        sel.innerHTML = vehs.map((v) => `<option value="${v.id}" data-km="${v.current_km || 0}">${esc(v.brand)} ${esc(v.model)} — ${esc(v.plate_number)}</option>`).join("");
+        document.getElementById("o_km").value = vehs[0].current_km || 0;
+      }
+    }
     function openOrModal() {
-      if (!DB.vehicles.length) { toast(t("Ajoutez d'abord un client et un véhicule", "أضف زبوناً وسيارة أولاً")); go("clients"); return; }
+      if (!DB.clients.length) { toast(t("Ajoutez d'abord un client", "أضف زبوناً أولاً")); go("clients"); return; }
       openModal(t("Nouvel Ordre de Réparation (OR)", "أمر إصلاح جديد"), `<form onsubmit="saveOr(event)">
         <div class="form-grid">
-          <div class="col-2"><label class="lbl">${t("Véhicule *", "السيارة *")}</label><select class="inp" id="o_veh">${DB.vehicles.map((v) => `<option value="${v.id}" data-cid="${v.client_id}">${esc(v.brand)} ${esc(v.model)} — ${esc(v.plate_number)} (${esc(cName(v.client_id))})</option>`).join("")}</select></div>
+          <div class="col-2"><label class="lbl">${t("Client *", "الزبون *")}</label><select class="inp" id="o_cli" onchange="filterOrVehicles()">${DB.clients.map((c) => `<option value="${c.id}">${esc(c.full_name)}</option>`).join("")}</select></div>
+          <div class="col-2"><label class="lbl">${t("Véhicule *", "السيارة *")}</label><select class="inp" id="o_veh" onchange="const opt=this.options[this.selectedIndex];if(opt&&opt.dataset.km)o_km.value=opt.dataset.km;"></select></div>
           <div><label class="lbl">${t("KM entrée", "الكيلومتراج")}</label><input class="inp" type="number" dir="ltr" id="o_km" value="0" /></div>
           <div><label class="lbl">${t("Statut", "الحالة")}</label><select class="inp" id="o_st"><option value="en_attente">${t("En attente", "في الانتظار")}</option><option value="en_cours">${t("En cours", "قيد الإصلاح")}</option><option value="pret">${t("Prêt", "جاهزة")}</option></select></div>
           <div class="col-2"><label class="lbl">${t("Demande client *", "طلب الزبون / العطل *")}</label><textarea class="inp" rows="3" id="o_req" required></textarea></div>
         </div>
         <button class="btn btn-amber" style="margin-top:12px" type="submit">${t("Créer OR", "إنشاء الأمر")}</button>
       </form>`);
+      filterOrVehicles();
     }
     async function saveOr(e) {
       e.preventDefault();
       try {
-        const sel = o_veh; const cid = Number(sel.options[sel.selectedIndex].dataset.cid);
+        const cid = Number(o_cli.value);
+        const vid = Number(o_veh.value);
+        if (!vid) { mErr(t("Veuillez sélectionner un véhicule pour ce client", "يرجى اختيار سيارة لهذا الزبون")); return; }
         const or_number = await nextDocNum("OR");
-        await dbInsert("repair_orders", { or_number, client_id: cid, vehicle_id: Number(sel.value), entry_km: Number(o_km.value || 0), status: o_st.value, customer_request: o_req.value.trim() });
+        await dbInsert("repair_orders", { or_number, client_id: cid, vehicle_id: vid, entry_km: Number(o_km.value || 0), status: o_st.value, customer_request: o_req.value.trim() });
         closeModal(); toast(or_number); await refreshAll();
       } catch (ex) { mErr(ex.message); }
     }
