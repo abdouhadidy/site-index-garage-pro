@@ -19,15 +19,83 @@
     button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
 
-    /* Auth Screen */
-    .auth-wrap { min-height: 100vh; background: #020617; color: #fff; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .auth-card { width: 100%; max-width: 440px; background: var(--navy); border: 1px solid #1e293b; border-radius: 22px; padding: 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,.45); }
-    .auth-logo { width: 46px; height: 46px; border-radius: 13px; background: var(--amber); color: var(--navy); font-weight: 900; display: grid; place-items: center; font-size: 16px; }
-    .auth-tabs { display: flex; gap: 8px; margin: 18px 0 14px; }
-    .auth-tab { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #334155; background: #020617; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer; }
-    .auth-tab.active { background: var(--amber); color: var(--navy); border-color: var(--amber); }
-    .auth-input { width: 100%; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 11px; padding: 11px 13px; font-size: 14px; margin: 5px 0 12px; outline: none; }
-    .auth-input:focus { border-color: var(--amber); }
+    /* Auth Screen — Modern Dark Hero Card */
+    .auth-wrap {
+      min-height: 100vh; min-height: 100dvh; position: relative;
+      background: #05080f; color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden;
+    }
+    .auth-wrap::before {
+      content: ""; position: fixed; inset: -24px;
+      background: url('./garage-bg.jpg') center/cover no-repeat;
+      filter: blur(22px) brightness(.26) saturate(1.1);
+      transform: scale(1.05); pointer-events: none; z-index: 0;
+    }
+    .auth-card {
+      position: relative; z-index: 1; width: 100%; max-width: 420px;
+      background: #070b12; border: 1px solid rgba(255,255,255,.08);
+      border-radius: 28px; overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,.78), 0 0 0 1px rgba(245,158,11,.06);
+    }
+    .auth-hero {
+      position: relative; height: 228px;
+      background: #0b1120 url('./garage-bg.jpg') center/cover no-repeat;
+      display: flex; align-items: flex-end; justify-content: center; padding: 0 22px 18px;
+    }
+    .auth-hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(7,11,18,.12) 0%, rgba(7,11,18,.35) 50%, rgba(7,11,18,.90) 84%, #070b12 100%);
+      pointer-events: none;
+    }
+    .auth-brand { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; }
+    .auth-logo {
+      width: 46px; height: 46px; border-radius: 13px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #070b12; font-weight: 900; display: grid; place-items: center; font-size: 16px;
+      box-shadow: 0 8px 24px rgba(245,158,11,.35); flex-shrink: 0;
+    }
+    .auth-body { padding: 8px 24px 28px; background: #070b12; }
+    .auth-field { position: relative; margin-bottom: 12px; }
+    .auth-ico {
+      position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 14px;
+      width: 18px; height: 18px; color: #64748b; pointer-events: none;
+    }
+    .auth-input {
+      width: 100%; background: #101622; border: 1px solid #1f2937; color: #f8fafc;
+      border-radius: 14px; padding: 13px 14px; padding-inline-start: 42px;
+      font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .auth-input-plain { padding-inline-start: 14px; }
+    .auth-input::placeholder { color: #64748b; }
+    .auth-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,.15); }
+    .auth-cta {
+      width: 100%; border: none; border-radius: 999px; padding: 14px 18px; margin-top: 8px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
+      color: #070b12; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(245,158,11,.32); transition: transform .12s, filter .15s;
+    }
+    .auth-cta:hover { filter: brightness(1.06); }
+    .auth-cta:active { transform: scale(.985); }
+    .auth-cta:disabled { opacity: .65; cursor: default; }
+    .auth-alt {
+      width: 100%; border: 1px solid #1f2937; border-radius: 999px; padding: 12px 16px; margin-top: 10px;
+      background: #0d121d; color: #e2e8f0; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, border-color .15s;
+    }
+    .auth-alt:hover { background: #141c2c; border-color: #334155; }
+    .auth-foot { text-align: center; margin-top: 20px; font-size: 13px; color: #94a3b8; }
+    .auth-link { background: none; border: none; padding: 0 4px; color: var(--amber); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .auth-link:hover { text-decoration: underline; }
+    .auth-lbl { display: block; font-size: 11px; color: #94a3b8; font-weight: 700; margin: 2px 2px 5px; }
+    .auth-tabs-hidden { display: none; }
+    @media (max-width: 480px) {
+      .auth-wrap { padding: 0; align-items: stretch; }
+      .auth-wrap::before { display: none; }
+      .auth-card { max-width: 100%; min-height: 100dvh; border-radius: 0; border: none; display: flex; flex-direction: column; }
+      .auth-hero { height: 270px; flex-shrink: 0; }
+      .auth-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding: 12px 22px 32px; }
+      .auth-foot { margin-top: auto; padding-top: 20px; }
+    }
 
     /* Shell Layout */
     .shell { display: flex; height: 100vh; overflow: hidden; }
@@ -137,38 +205,62 @@
   <!-- Auth View -->
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="display:flex;align-items:center;gap:12px">
+      <div class="auth-hero">
+        <div class="auth-brand">
           <div class="auth-logo">GP</div>
           <div>
-            <div style="font-size:18px;font-weight:900">Garage Pro Auto</div>
-            <div style="font-size:11px;color:#94a3b8" id="authSub">Cloud • PC • Tablette • Mobile</div>
+            <div style="font-size:22px;font-weight:900;letter-spacing:-.2px;line-height:1.15">Garage Pro Auto</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:3px" id="authSub">Cloud • PC • Mobile</div>
           </div>
         </div>
-        <button class="btn btn-light" style="padding:5px 10px" onclick="toggleLang()" id="authLangBtn">FR</button>
       </div>
 
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="atLogin" onclick="setAuthMode('login')">تسجيل الدخول</button>
-        <button class="auth-tab" id="atSignup" onclick="setAuthMode('signup')">إنشاء حساب جديد</button>
-      </div>
-
-      <div id="authErr" class="err hidden"></div>
-      <div id="authOk" class="ok hidden"></div>
-
-      <form onsubmit="submitAuth(event)">
-        <div id="signupBox" class="hidden">
-          <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lGname">اسم الكاراج</label>
-          <input class="auth-input" id="auGname" value="Garage Pro Auto" />
-          <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lCity">المدينة</label>
-          <input class="auth-input" id="auCity" value="Casablanca" />
+      <div class="auth-body">
+        <div class="auth-tabs-hidden">
+          <button id="atLogin" onclick="setAuthMode('login')">تسجيل الدخول</button>
+          <button id="atSignup" onclick="setAuthMode('signup')">إنشاء حساب جديد</button>
         </div>
-        <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lEmail">البريد الإلكتروني (Gmail)</label>
-        <input class="auth-input" id="auEmail" type="email" dir="ltr" required placeholder="garage@gmail.com" />
-        <label style="font-size:11px;color:#cbd5e1;font-weight:700" id="lPass">كلمة السر</label>
-        <input class="auth-input" id="auPass" type="password" dir="ltr" required minlength="6" placeholder="••••••" />
-        <button class="btn btn-amber" style="width:100%;padding:12px;font-size:14px" id="auBtn" type="submit">دخول</button>
-      </form>
+
+        <div id="authErr" class="err hidden"></div>
+        <div id="authOk" class="ok hidden"></div>
+
+        <form onsubmit="submitAuth(event)">
+          <div id="signupBox" class="hidden" style="margin-bottom:4px">
+            <label class="auth-lbl" id="lGname">اسم الكاراج</label>
+            <div class="auth-field">
+              <input class="auth-input auth-input-plain" id="auGname" value="Garage Pro Auto" />
+            </div>
+            <label class="auth-lbl" id="lCity">المدينة</label>
+            <div class="auth-field">
+              <input class="auth-input auth-input-plain" id="auCity" value="Casablanca" />
+            </div>
+          </div>
+
+          <label class="auth-lbl" id="lEmail">البريد الإلكتروني (Gmail)</label>
+          <div class="auth-field">
+            <svg class="auth-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <input class="auth-input" id="auEmail" type="email" dir="ltr" required placeholder="garage@gmail.com" />
+          </div>
+
+          <label class="auth-lbl" id="lPass">كلمة السر</label>
+          <div class="auth-field">
+            <svg class="auth-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input class="auth-input" id="auPass" type="password" dir="ltr" required minlength="6" placeholder="••••••" />
+          </div>
+
+          <button class="auth-cta" id="auBtn" type="submit">دخول</button>
+        </form>
+
+        <button class="auth-alt" type="button" onclick="toggleLang()">
+          <svg style="width:16px;height:16px;color:#cbd5e1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="authLangBtn">FR / AR</span>
+        </button>
+
+        <div class="auth-foot">
+          <span id="authFootTxt">ما عندكش حساب؟</span>
+          <button type="button" class="auth-link" id="authFootBtn" onclick="setAuthMode(authMode==='login'?'signup':'login')">إنشاء حساب جديد</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -324,7 +416,8 @@
     function applyLang() {
       document.documentElement.lang = lang;
       document.documentElement.dir = isAr() ? "rtl" : "ltr";
-      document.getElementById("authLangBtn").textContent = isAr() ? "FR" : "عربي";
+      document.getElementById("authLangBtn").textContent = isAr() ? "FR / AR — Français" : "AR / FR — العربية";
+      updateAuthFooter();
       document.getElementById("sbLangBtn").textContent = isAr() ? "Français" : "العربية";
       document.getElementById("sbOutBtn").textContent = t("Déconnexion", "تسجيل الخروج");
       document.getElementById("sbSub").textContent = t("Gestion Mécanique Maroc", "تسيير الكاراج - المغرب");
@@ -345,12 +438,25 @@
       document.getElementById("sbOverlay").classList.toggle("hidden", !open);
     }
 
+    function updateAuthFooter() {
+      const ft = document.getElementById("authFootTxt"), fb = document.getElementById("authFootBtn");
+      if (!ft || !fb) return;
+      if (authMode === "login") {
+        ft.textContent = t("Pas encore de compte ?", "ما عندكش حساب؟");
+        fb.textContent = t("Créer un compte", "إنشاء حساب جديد");
+      } else {
+        ft.textContent = t("Déjà un compte ?", "عندك حساب ديجا؟");
+        fb.textContent = t("Se connecter", "تسجيل الدخول");
+      }
+    }
+
     function setAuthMode(m) {
       authMode = m;
       document.getElementById("atLogin").classList.toggle("active", m === "login");
       document.getElementById("atSignup").classList.toggle("active", m === "signup");
       document.getElementById("signupBox").classList.toggle("hidden", m !== "signup");
       document.getElementById("auBtn").textContent = m === "login" ? t("Se connecter", "دخول") : t("Créer mon compte", "إنشاء الحساب");
+      updateAuthFooter();
     }
 
     async function submitAuth(e) {
