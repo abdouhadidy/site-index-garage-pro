@@ -936,8 +936,18 @@
             <div class="kpi-sub" dir="ltr">${esc(cl?.phone || "")} ${cl?.ice ? "• ICE: " + esc(cl.ice) : ""}</div>
           </div>
           <table>
-            <thead><tr><th>${t("Désignation", "البيان")}</th><th>${t("Qté", "الكمية")}</th><th>${t("PU HT", "ثمن الوحدة")}</th><th>${t("TVA", "TVA")}</th><th>${t("Total TTC", "المجموع TTC")}</th></tr></thead>
-            <tbody>${items.map((it) => `<tr><td>${esc(it.designation)}</td><td>${it.quantity}</td><td>${fmt(it.unit_price_ht)}</td><td>${it.tva_rate}%</td><td><strong>${fmt(it.total_ttc)}</strong></td></tr>`).join("")}</tbody>
+            <thead><tr><th>${t("Référence", "المرجع")}</th><th>${t("Désignation", "البيان")}</th><th>${t("Qté", "الكمية")}</th><th>${t("PU HT", "ثمن الوحدة")}</th><th>${t("TVA", "TVA")}</th><th>${t("Total TTC", "المجموع TTC")}</th></tr></thead>
+            <tbody>${items.map((it) => {
+              const raw = String(it.designation || "").trim();
+              const m = raw.match(/^\[([^\]]+)\]\s*(.*)$/);
+              let ref = m ? m[1].trim() : "";
+              let name = m ? (m[2].trim() || raw) : raw;
+              if (!ref) {
+                const mp = (DB.parts || []).find((p) => String(p.name || "").trim().toLowerCase() === raw.toLowerCase());
+                if (mp) ref = mp.oem_ref || mp.internal_ref || "";
+              }
+              return `<tr><td dir="ltr" style="font-family:monospace;font-size:11.5px;white-space:nowrap;color:#475569">${esc(ref || "—")}</td><td>${esc(name)}</td><td>${it.quantity}</td><td>${fmt(it.unit_price_ht)}</td><td>${it.tva_rate}%</td><td><strong>${fmt(it.total_ttc)}</strong></td></tr>`;
+            }).join("")}</tbody>
           </table>
           <div style="margin-top:18px;display:flex;justify-content:flex-end">
             <div style="width:260px;font-size:13px;line-height:1.9">
@@ -1511,17 +1521,71 @@
     async function adjStock(id, delta) { const p = DB.parts.find((x) => x.id === id); await dbUpdate("parts", id, { stock_qty: Math.max(0, Number(p.stock_qty) + delta) }); await refreshAll(); }
     async function delPart(id) { if (!confirm(t("Supprimer ?", "حذف؟"))) return; await dbDelete("parts", id); await refreshAll(); }
 
+    function cashPartOptHtml(p) {
+      const refRaw = p.oem_ref || p.internal_ref || "";
+      const ref = refRaw ? `[${refRaw}] ` : "";
+      const qty = Number(p.stock_qty || 0);
+      const buy = Number(p.purchase_price_ht || 0).toFixed(2);
+      const sell = Number(p.sale_price_ht || 0).toFixed(2);
+      return `<option value="${p.id}">${esc(ref + p.name)} — ${t("Stock", "المخزون")}: ${qty} — ${t("Achat", "شراء")}: ${buy} / ${t("Vente", "بيع")}: ${sell} DH</option>`;
+    }
+    function filterCashParts() {
+      const qEl = document.getElementById("tx_part_q");
+      const sel = document.getElementById("tx_part");
+      const cnt = document.getElementById("tx_part_cnt");
+      if (!qEl || !sel) return;
+      const q = qEl.value.trim().toLowerCase();
+      const all = DB.parts || [];
+      const matches = q
+        ? all.filter((p) => `${p.oem_ref || ""} ${p.internal_ref || ""} ${p.name || ""} ${p.brand || ""}`.toLowerCase().includes(q))
+        : all;
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="">${t("— Aucune (saisie libre) —", "— بدون ربط بالمخزون —")}</option>` + matches.map(cashPartOptHtml).join("");
+      if (cnt) {
+        cnt.textContent = q ? `${matches.length} ${t("résultat(s)", "نتيجة")}` : `${all.length} ${t("pièce(s)", "قطعة")}`;
+      }
+      if (q && matches.length === 1) {
+        sel.value = String(matches[0].id);
+        syncCashFromPart();
+        return;
+      }
+      if (prevVal && matches.some((p) => String(p.id) === String(prevVal))) {
+        sel.value = prevVal;
+      } else {
+        sel.value = "";
+        syncCashFromPart();
+      }
+    }
+    function updateCashDirUI() {
+      const tp = document.getElementById("tx_t");
+      const dirInfo = document.getElementById("tx_dir_info");
+      const lbl = document.getElementById("tx_l");
+      if (!tp) return;
+      const isOut = tp.value === "out";
+      if (dirInfo) {
+        if (isOut) {
+          dirInfo.style.background = "#fef2f2";
+          dirInfo.style.color = "#991b1b";
+          dirInfo.style.borderColor = "#fecaca";
+          dirInfo.textContent = t("Sortie caisse (-) : argent qui sort • Stock (+) : pièce qui entre", "خروج من الصندوق (-) : فلوس خرجات • دخول للمخزون (+) : قطعة دخلات");
+        } else {
+          dirInfo.style.background = "#ecfdf5";
+          dirInfo.style.color = "#065f46";
+          dirInfo.style.borderColor = "#a7f3d0";
+          dirInfo.textContent = t("Entrée caisse (+) : argent qui entre • Stock (-) : pièce qui sort", "دخول للصندوق (+) : فلوس دخلات • خروج من المخزون (-) : قطعة خرجات");
+        }
+      }
+      if (lbl) {
+        lbl.placeholder = isOut
+          ? t("Ex: Achat filtre urgent", "مثال: شراء فلتر مستعجل")
+          : t("Ex: Vente filtre à huile / service", "مثال: بيع فلتر زيت / خدمة");
+      }
+    }
     function openCashModal() {
-      const partOpts = (DB.parts || []).map((p) => {
-        const refRaw = p.oem_ref || p.internal_ref || ""; const ref = refRaw ? `[${refRaw}] ` : "";
-        const qty = Number(p.stock_qty || 0);
-        const buy = Number(p.purchase_price_ht || 0).toFixed(2);
-        const sell = Number(p.sale_price_ht || 0).toFixed(2);
-        return `<option value="${p.id}">${esc(ref + p.name)} — ${t("Stock", "المخزون")}: ${qty} — ${t("Achat", "شراء")}: ${buy} / ${t("Vente", "بيع")}: ${sell} DH</option>`;
-      }).join("");
+      const partOpts = (DB.parts || []).map(cashPartOptHtml).join("");
       openModal(t("Ajouter un mouvement de caisse", "إضافة حركة جديدة بالصندوق"), `<form onsubmit="saveCash(event)">
         <label class="lbl">${t("Type", "النوع")}</label>
-        <select class="inp" id="tx_t" onchange="syncCashFromPart()">
+        <select class="inp" id="tx_t" onchange="onCashTypeChange()">
           <option value="in">${t("Entrée (+)", "مدخول (+)")}</option>
           <option value="out" selected>${t("Sortie (-)", "مصروف (-)")}</option>
         </select>
@@ -1533,8 +1597,13 @@
           <option value="salaire">${t("Salaires", "رواتب")}</option>
           <option value="autre">${t("Autre", "أخرى")}</option>
         </select>
+        <div id="tx_dir_info" style="margin-top:8px;padding:7px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;font-size:11.5px;font-weight:700"></div>
         <div style="margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc">
-          <label class="lbl" style="margin-top:0">${t("Référence / Pièce du Stock (optionnel)", "المرجع / قطعة من المخزون (اختياري)")}</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <label class="lbl" style="margin:0">${t("Référence / Pièce du Stock (optionnel)", "المرجع / قطعة من المخزون (اختياري)")}</label>
+            <span id="tx_part_cnt" style="font-size:10.5px;color:#64748b;font-weight:700">${(DB.parts || []).length} ${t("pièce(s)", "قطعة")}</span>
+          </div>
+          <input class="inp" id="tx_part_q" placeholder="🔍 ${t("Taper une référence ou un nom...", "اكتب المرجع (Référence) أو اسم القطعة...")}" oninput="filterCashParts()" style="margin-bottom:6px;background:#fff" />
           <select class="inp" id="tx_part" onchange="syncCashFromPart()">
             <option value="">${t("— Aucune (saisie libre) —", "— بدون ربط بالمخزون —")}</option>
             ${partOpts}
@@ -1558,6 +1627,17 @@
           <button class="btn btn-light" type="button" onclick="closeModal()">${t("Annuler", "إلغاء")}</button>
         </div>
       </form>`);
+      updateCashDirUI();
+    }
+    function onCashTypeChange() {
+      const cat = document.getElementById("tx_c");
+      const tp = document.getElementById("tx_t");
+      if (cat && tp) {
+        if (tp.value === "in" && cat.value === "achat_piece") cat.value = "vente";
+        else if (tp.value === "out" && cat.value === "vente") cat.value = "achat_piece";
+      }
+      updateCashDirUI();
+      syncCashFromPart();
     }
     function onCashCatChange() {
       const cat = document.getElementById("tx_c");
@@ -1566,6 +1646,7 @@
         if (cat.value === "achat_piece") tp.value = "out";
         else if (cat.value === "vente") tp.value = "in";
       }
+      updateCashDirUI();
       syncCashFromPart();
     }
     function syncCashFromPart() {
@@ -1577,6 +1658,7 @@
       const lbl = document.getElementById("tx_l");
       const amt = document.getElementById("tx_a");
       if (!sel || !extra || !tp || !lbl || !amt) return;
+      updateCashDirUI();
       const pid = sel.value;
       if (!pid) { extra.style.display = "none"; return; }
       const p = (DB.parts || []).find((x) => String(x.id) === String(pid));
