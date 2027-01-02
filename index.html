@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -820,6 +821,7 @@
                   <div class="kpi-sub" dir="ltr">${esc(sel.phone || "—")} • ${esc(sel.city || "")} ${sel.ice ? "• ICE: " + esc(sel.ice) : ""}</div>
                 </div>
                 <div style="display:flex;gap:6px">
+                  <button class="btn btn-dark" onclick="openClientReport(${sel.id})">📊 ${t("Rapport Parc", "تقرير الأسطول")}</button>
                   ${sel.phone ? `<a class="wa" target="_blank" href="${waUrl(sel.whatsapp || sel.phone, `Bonjour ${sel.full_name}`)}">WhatsApp</a>` : ""}
                   <button class="btn btn-rose" onclick="delClient(${sel.id})">🗑</button>
                 </div>
@@ -891,8 +893,10 @@
             <td style="color:${Number(d.balance_due) > 0 ? "var(--rose)" : "var(--emerald)"};font-weight:700">${fmt(d.balance_due)}</td>
             <td>${badge(d.status)}</td>
             <td style="white-space:nowrap">
-              <button class="btn btn-light" style="padding:5px 8px" onclick="printDocId=${d.id};renderPage()">🖨</button>
-              ${type === "devis" ? `<button class="btn btn-emerald" style="padding:5px 8px" onclick="convertDoc(${d.id},'facture')">⇄ ${t("Facture", "فاتورة")}</button>` : ""}
+              <button class="btn btn-light" style="padding:5px 8px" title="${t("Modifier", "تعديل")}" onclick="openDocModal('${d.doc_type}', ${d.id})">✏️</button>
+              <button class="btn btn-light" style="padding:5px 8px" title="${t("Imprimer", "طباعة")}" onclick="printDocId=${d.id};renderPage()">🖨</button>
+              <button class="btn btn-emerald" style="padding:5px 8px" title="${t("Partager WhatsApp", "إرسال عبر واتساب")}" onclick="shareDocWA(${d.id})">📲 WA</button>
+              ${type === "devis" ? `<button class="btn btn-dark" style="padding:5px 8px" onclick="convertDoc(${d.id},'facture')">⇄ ${t("Facture", "فاتورة")}</button>` : ""}
               ${d.doc_type === "facture" && Number(d.balance_due) > 0 ? `<button class="btn btn-amber" style="padding:5px 8px" onclick="openPayModal(${d.id})">💵 ${t("Payer", "أداء")}</button>` : ""}
               <button class="btn btn-rose" style="padding:5px 8px" onclick="delDoc(${d.id})">🗑</button>
             </td>
@@ -907,9 +911,11 @@
       const items = DB.document_items.filter((i) => i.document_id === id);
       const titleMap = { devis: t("DEVIS", "عرض سعر"), bc: t("BON DE COMMANDE", "طلب شراء"), facture: t("FACTURE", "فاتورة"), avoir: t("AVOIR", "إشعار دائن") };
       return `
-        <div class="no-print" style="margin-bottom:12px;display:flex;gap:8px">
+        <div class="no-print" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-light" onclick="printDocId=null;renderPage()">← ${t("Retour", "رجوع")}</button>
           <button class="btn btn-dark" onclick="window.print()">🖨 ${t("Imprimer A4 / PDF", "طباعة A4 / PDF")}</button>
+          <button class="btn btn-emerald" onclick="shareDocWA(${d.id})">📲 ${t("Partager WhatsApp", "مشاركة عبر واتساب")}</button>
+          <button class="btn btn-amber" onclick="openDocModal('${d.doc_type}', ${d.id})">✏️ ${t("Modifier", "تعديل")}</button>
         </div>
         <div class="a4 print-sheet">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--navy);padding-bottom:14px;margin-bottom:16px">
@@ -1223,16 +1229,29 @@
       sel.value = "";
       renderDocLines();
     }
-    function openDocModal(type) {
-      docLines = [{ part_id: null, item_type: "piece", designation: "", quantity: 1, unit_price_ht: 0 }];
-      const tTitle = type === "devis" ? t("Nouveau Devis", "عرض سعر جديد") : type === "bc" ? t("Nouveau BC", "طلب شراء جديد") : t("Nouvelle Facture", "فاتورة جديدة");
+    function openDocModal(type, editId = null) {
+      const existing = editId ? DB.documents.find((x) => Number(x.id) === Number(editId)) : null;
+      if (existing) {
+        const items = DB.document_items.filter((i) => Number(i.document_id) === Number(existing.id));
+        docLines = items.length ? items.map((i) => ({
+          part_id: null,
+          item_type: i.item_type || "piece",
+          designation: i.designation || "",
+          quantity: Number(i.quantity || 1),
+          unit_price_ht: Number(i.unit_price_ht || 0),
+        })) : [{ part_id: null, item_type: "piece", designation: "", quantity: 1, unit_price_ht: 0 }];
+      } else {
+        docLines = [{ part_id: null, item_type: "piece", designation: "", quantity: 1, unit_price_ht: 0 }];
+      }
+      const baseTitle = type === "devis" ? t("Nouveau Devis", "عرض سعر جديد") : type === "bc" ? t("Nouveau BC", "طلب شراء جديد") : t("Nouvelle Facture", "فاتورة جديدة");
+      const tTitle = existing ? `${t("Modifier", "تعديل")} ${existing.doc_number}` : baseTitle;
       const partOpts = DB.parts.map((p) => {
         const ref = p.oem_ref || p.internal_ref || "";
         return `<option value="${p.id}">${ref ? "[" + esc(ref) + "] " : ""}${esc(p.name)} — ${t("Stock", "الستوك")}: ${p.stock_qty} — ${fmt(p.sale_price_ht)}</option>`;
       }).join("");
-      openModal(tTitle, `<form onsubmit="saveDoc(event, '${type}')">
+      openModal(tTitle, `<form onsubmit="saveDoc(event, '${type}', ${existing ? existing.id : 'null'})">
         <div class="form-grid" style="margin-bottom:10px">
-          <div><label class="lbl">${t("Client", "الزبون")}</label><select class="inp" id="d_cli" onchange="filterDocVehicles()">${DB.clients.map((c) => `<option value="${c.id}">${esc(c.full_name)}</option>`).join("")}</select></div>
+          <div><label class="lbl">${t("Client", "الزبون")}</label><select class="inp" id="d_cli" onchange="filterDocVehicles()">${DB.clients.map((c) => `<option value="${c.id}" ${existing && Number(existing.client_id) === Number(c.id) ? "selected" : ""}>${esc(c.full_name)}</option>`).join("")}</select></div>
           <div><label class="lbl">${t("Véhicule", "السيارة")}</label><select class="inp" id="d_veh"><option value="">—</option></select></div>
         </div>
         ${DB.parts.length ? `
@@ -1242,14 +1261,18 @@
             <select class="inp" id="d_part_pick" style="flex:1"><option value="">— ${t("Choisir une référence...", "اختر مرجع القطعة...")} —</option>${partOpts}</select>
             <button type="button" class="btn btn-dark" onclick="addPartToDoc()">+ ${t("Ajouter", "إضافة")}</button>
           </div>
-          ${type === "facture" ? `<div class="kpi-sub" style="margin-top:4px">${t("La quantité sera déduite automatiquement du stock.", "الكمية غادي تنقص أوتوماتيكيا من المخزون عند حفظ الفاتورة.")}</div>` : ""}
+          ${!existing && type === "facture" ? `<div class="kpi-sub" style="margin-top:4px">${t("La quantité sera déduite automatiquement du stock.", "الكمية غادي تنقص أوتوماتيكيا من المخزون عند حفظ الفاتورة.")}</div>` : ""}
         </div>` : ""}
         <div id="d_lines"></div>
         <button type="button" class="btn btn-light" style="margin:8px 0" onclick="docLines.push({part_id:null,item_type:'piece',designation:'',quantity:1,unit_price_ht:0});renderDocLines()">+ ${t("Ligne libre", "إضافة بند يدوي")}</button>
         <div id="d_totals" style="text-align:end;font-size:13px;font-weight:800;margin:8px 0"></div>
-        <button class="btn btn-amber" type="submit">${t("Enregistrer", "حفظ الوثيقة")}</button>
+        <button class="btn btn-amber" type="submit">${existing ? t("Enregistrer les modifications", "حفظ التعديلات") : t("Enregistrer", "حفظ الوثيقة")}</button>
       </form>`);
       filterDocVehicles();
+      if (existing && existing.vehicle_id) {
+        const vehEl = document.getElementById("d_veh");
+        if (vehEl) vehEl.value = String(existing.vehicle_id);
+      }
       renderDocLines();
     }
     function renderDocLines() {
@@ -1272,17 +1295,43 @@
       const tv = ht * (tva / 100);
       document.getElementById("d_totals").innerHTML = `HT: ${fmt(ht)} • TVA (${tva}%): ${fmt(tv)} • TTC: <span style="color:var(--amber-d)">${fmt(ht + tv)}</span>`;
     }
-    async function saveDoc(e, type) {
+    async function saveDoc(e, type, editId = null) {
       e.preventDefault();
       try {
-        const prefix = type === "devis" ? "DEV" : type === "bc" ? "BC" : "FAC";
-        const num = await nextDocNum(prefix);
         const tva = DB.settings.tva_enabled ? Number(DB.settings.default_tva_rate || 20) : 0;
         const valid = docLines.filter((l) => l.designation.trim());
         if (!valid.length) throw new Error(t("Ajoutez au moins une ligne", "أضف بنداً واحداً على الأقل"));
         const ht = valid.reduce((a, l) => a + l.quantity * l.unit_price_ht, 0);
         const tv = ht * (tva / 100);
         const ttc = ht + tv;
+
+        if (editId) {
+          const old = DB.documents.find((x) => Number(x.id) === Number(editId));
+          const paid = Number(old?.amount_paid || 0);
+          const newBal = Math.max(0, ttc - paid);
+          await dbUpdate("documents", editId, {
+            client_id: d_cli.value ? Number(d_cli.value) : null,
+            vehicle_id: d_veh.value ? Number(d_veh.value) : null,
+            tva_enabled: Boolean(DB.settings.tva_enabled),
+            subtotal_ht: ht, total_ht: ht, total_tva: tv, total_ttc: ttc,
+            balance_due: newBal,
+          });
+          await req(`/rest/v1/document_items?document_id=eq.${editId}`, { method: "DELETE" });
+          for (let i = 0; i < valid.length; i++) {
+            const l = valid[i]; const lht = l.quantity * l.unit_price_ht;
+            await dbInsert("document_items", {
+              document_id: editId, item_type: l.item_type || "piece",
+              designation: l.designation.trim(), quantity: l.quantity,
+              unit_price_ht: l.unit_price_ht, tva_rate: tva,
+              total_ht: lht, total_ttc: lht * (1 + tva / 100), sort_order: i
+            });
+          }
+          closeModal(); toast(`${old?.doc_number || ""} ${t("modifié !", "تم التعديل!")}`); await refreshAll();
+          return;
+        }
+
+        const prefix = type === "devis" ? "DEV" : type === "bc" ? "BC" : "FAC";
+        const num = await nextDocNum(prefix);
         const doc = (await dbInsert("documents", {
           doc_type: type, doc_number: num,
           client_id: d_cli.value ? Number(d_cli.value) : null,
@@ -1310,6 +1359,81 @@
         }
         closeModal(); toast(num); await refreshAll();
       } catch (ex) { mErr(ex.message); }
+    }
+
+    function shareDocWA(id) {
+      const d = DB.documents.find((x) => Number(x.id) === Number(id));
+      if (!d) return;
+      const cl = cObj(d.client_id);
+      const items = DB.document_items.filter((i) => Number(i.document_id) === Number(id));
+      const titleMap = { devis: "DEVIS", bc: "BON DE COMMANDE", facture: "FACTURE", avoir: "AVOIR" };
+      const lines = [
+        `*${DB.settings.garage_name || "Garage Pro Auto"}*`,
+        `${titleMap[d.doc_type] || d.doc_type.toUpperCase()} : *${d.doc_number}*`,
+        `Date : ${d.issue_date || ""}`,
+        cl ? `Client : ${cl.full_name}` : "",
+        d.vehicle_id ? `Véhicule : ${vLbl(d.vehicle_id)}` : "",
+        "",
+        ...items.map((it) => `• ${it.designation} (×${it.quantity}) : ${fmt(it.total_ttc)}`),
+        "",
+        `Total HT : ${fmt(d.total_ht)}`,
+        `TVA : ${fmt(d.total_tva)}`,
+        `*Total TTC : ${fmt(d.total_ttc)}*`,
+        Number(d.balance_due) > 0 ? `Reste à payer : ${fmt(d.balance_due)}` : `Statut : Payé`,
+      ].filter((x) => x !== null && x !== undefined);
+      const msg = lines.join("\n");
+      const phone = (cl?.whatsapp || cl?.phone || "").replace(/[^0-9]/g, "");
+      const norm = phone ? (phone.startsWith("0") ? "212" + phone.slice(1) : phone) : "";
+      const url = norm ? `https://wa.me/${norm}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openClientReport(clientId) {
+      const cl = DB.clients.find((c) => Number(c.id) === Number(clientId));
+      if (!cl) return;
+      const cars = DB.vehicles.filter((v) => Number(v.client_id) === Number(clientId));
+      const ors = DB.repair_orders.filter((o) => Number(o.client_id) === Number(clientId));
+      const docs = DB.documents.filter((d) => Number(d.client_id) === Number(clientId) && d.doc_type === "facture");
+      const totFact = docs.reduce((a, b) => a + Number(b.total_ttc || 0), 0);
+      const totPaid = docs.reduce((a, b) => a + Number(b.amount_paid || 0), 0);
+      const totDue = docs.reduce((a, b) => a + Number(b.balance_due || 0), 0);
+
+      const waLines = [
+        `*${DB.settings.garage_name || "Garage Pro Auto"}*`,
+        `📊 *Rapport de suivi — ${cl.full_name}*`,
+        `Véhicules : ${cars.length} | Interventions (OR) : ${ors.length}`,
+        `Total facturé : ${fmt(totFact)} | Payé : ${fmt(totPaid)} | Reste : ${fmt(totDue)}`,
+        "",
+        ...cars.map((v) => {
+          const vOrs = ors.filter((o) => Number(o.vehicle_id) === Number(v.id));
+          return `🚗 *${v.brand || ""} ${v.model || ""} (${v.plate || v.registration || "—"})* — ${vOrs.length} intervention(s)`;
+        }),
+      ].join("\n");
+
+      openModal(`${t("Rapport Parc & Suivi", "تقرير الأسطول والمتابعة")} — ${esc(cl.full_name)}`, `
+        <div style="font-size:12px;color:#475569;margin-bottom:10px">
+          ${t("Résumé mensuel des véhicules, interventions (OR) et factures pour ce client / société.", "ملخص السيارات وأوامر الإصلاح والفواتير الخاصة بهذا الزبون / الشركة.")}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;text-align:center"><div class="kpi-sub">${t("Véhicules", "السيارات")}</div><strong style="font-size:16px">${cars.length}</strong></div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;text-align:center"><div class="kpi-sub">${t("Total facturé", "مجموع الفواتير")}</div><strong style="font-size:14px">${fmt(totFact)}</strong></div>
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px;text-align:center"><div class="kpi-sub">${t("Reste dû", "الباقي")}</div><strong style="font-size:14px;color:#dc2626">${fmt(totDue)}</strong></div>
+        </div>
+        <div style="max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin-bottom:12px">
+          ${cars.length ? cars.map((v) => {
+            const vOrs = ors.filter((o) => Number(o.vehicle_id) === Number(v.id));
+            return `<div style="padding:8px;border-bottom:1px solid #f1f5f9">
+              <strong>🚗 ${esc(v.brand || "")} ${esc(v.model || "")}</strong> <span class="badge b-gray" dir="ltr">${esc(v.plate || v.registration || "—")}</span>
+              <div class="kpi-sub">${vOrs.length ? vOrs.map((o) => `${esc(o.or_number || "OR")} (${esc(o.status || "")}): ${esc(o.reported_issue || o.diagnostic_notes || "—")}`).join(" • ") : t("Aucune intervention enregistrée", "لا توجد تدخلات مسجلة")}</div>
+            </div>`;
+          }).join("") : `<div class="empty">${t("Aucun véhicule", "لا توجد سيارات")}</div>`}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="wa" target="_blank" href="${waUrl(cl.whatsapp || cl.phone || "", waLines)}">📲 ${t("Envoyer WhatsApp", "إرسال عبر واتساب")}</a>
+          <button class="btn btn-dark" type="button" onclick="window.print()">🖨 ${t("Imprimer / PDF", "طباعة / PDF")}</button>
+          <button class="btn btn-light" type="button" onclick="closeModal()">${t("Fermer", "إغلاق")}</button>
+        </div>
+      `);
     }
     async function convertDoc(id, target) {
       try {
@@ -1368,20 +1492,43 @@
     async function delPart(id) { if (!confirm(t("Supprimer ?", "حذف؟"))) return; await dbDelete("parts", id); await refreshAll(); }
 
     function openCashModal() {
+      const partOpts = (DB.parts || []).map((p) => {
+        const refRaw = p.oem_ref || p.internal_ref || ""; const ref = refRaw ? `[${refRaw}] ` : "";
+        const qty = Number(p.stock_qty || 0);
+        const buy = Number(p.purchase_price_ht || 0).toFixed(2);
+        const sell = Number(p.sale_price_ht || 0).toFixed(2);
+        return `<option value="${p.id}">${esc(ref + p.name)} — ${t("Stock", "المخزون")}: ${qty} — ${t("Achat", "شراء")}: ${buy} / ${t("Vente", "بيع")}: ${sell} DH</option>`;
+      }).join("");
       openModal(t("Ajouter un mouvement de caisse", "إضافة حركة جديدة بالصندوق"), `<form onsubmit="saveCash(event)">
         <label class="lbl">${t("Type", "النوع")}</label>
-        <select class="inp" id="tx_t">
+        <select class="inp" id="tx_t" onchange="syncCashFromPart()">
           <option value="in">${t("Entrée (+)", "مدخول (+)")}</option>
-          <option value="out">${t("Sortie (-)", "مصروف (-)")}</option>
+          <option value="out" selected>${t("Sortie (-)", "مصروف (-)")}</option>
         </select>
         <label class="lbl" style="margin-top:10px">${t("Catégorie", "التصنيف")}</label>
-        <select class="inp" id="tx_c">
-          <option value="achat_piece">${t("Achat pièce", "شراء قطعة")}</option>
+        <select class="inp" id="tx_c" onchange="onCashCatChange()">
+          <option value="achat_piece" selected>${t("Achat pièce", "شراء قطعة")}</option>
           <option value="vente">${t("Vente / Service", "بيع / خدمة")}</option>
           <option value="loyer">${t("Loyer / Charges", "كراء / مصاريف عامة")}</option>
           <option value="salaire">${t("Salaires", "رواتب")}</option>
           <option value="autre">${t("Autre", "أخرى")}</option>
         </select>
+        <div style="margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc">
+          <label class="lbl" style="margin-top:0">${t("Référence / Pièce du Stock (optionnel)", "المرجع / قطعة من المخزون (اختياري)")}</label>
+          <select class="inp" id="tx_part" onchange="syncCashFromPart()">
+            <option value="">${t("— Aucune (saisie libre) —", "— بدون ربط بالمخزون —")}</option>
+            ${partOpts}
+          </select>
+          <div id="tx_part_extra" style="display:none;margin-top:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:110px">
+                <label class="lbl" style="margin-top:0">${t("Quantité", "الكمية")}</label>
+                <input class="inp" type="number" min="1" step="1" dir="ltr" id="tx_qty" value="1" oninput="syncCashFromPart()" />
+              </div>
+              <div id="tx_stock_hint" style="flex:1;font-size:12px;color:#0f172a;padding-top:16px;font-weight:600"></div>
+            </div>
+          </div>
+        </div>
         <label class="lbl" style="margin-top:10px">${t("Libellé / Motif *", "البيان / السبب *")}</label>
         <input class="inp" id="tx_l" placeholder="${t("Ex: Achat filtre urgent", "مثال: شراء فلتر مستعجل")}" required />
         <label class="lbl" style="margin-top:10px">${t("Montant (DH) *", "المبلغ (درهم) *")}</label>
@@ -1392,9 +1539,60 @@
         </div>
       </form>`);
     }
+    function onCashCatChange() {
+      const cat = document.getElementById("tx_c");
+      const tp = document.getElementById("tx_t");
+      if (cat && tp) {
+        if (cat.value === "achat_piece") tp.value = "out";
+        else if (cat.value === "vente") tp.value = "in";
+      }
+      syncCashFromPart();
+    }
+    function syncCashFromPart() {
+      const sel = document.getElementById("tx_part");
+      const extra = document.getElementById("tx_part_extra");
+      const hint = document.getElementById("tx_stock_hint");
+      const qtyEl = document.getElementById("tx_qty");
+      const tp = document.getElementById("tx_t");
+      const lbl = document.getElementById("tx_l");
+      const amt = document.getElementById("tx_a");
+      if (!sel || !extra || !tp || !lbl || !amt) return;
+      const pid = sel.value;
+      if (!pid) { extra.style.display = "none"; return; }
+      const p = (DB.parts || []).find((x) => String(x.id) === String(pid));
+      if (!p) { extra.style.display = "none"; return; }
+      extra.style.display = "block";
+      const qty = Math.max(1, parseInt(qtyEl ? qtyEl.value : "1", 10) || 1);
+      const isOut = tp.value === "out";
+      const curStock = Number(p.stock_qty || 0);
+      const nextStock = isOut ? curStock + qty : Math.max(0, curStock - qty);
+      const unitPrice = Number(isOut ? (p.purchase_price_ht || 0) : (p.sale_price_ht || 0));
+      const refRaw = p.oem_ref || p.internal_ref || ""; const refTxt = refRaw ? `[${refRaw}] ` : "";
+      lbl.value = `${isOut ? t("Achat", "شراء") : t("Vente", "بيع")} ${refTxt}${p.name} (×${qty})`;
+      amt.value = (unitPrice * qty).toFixed(2);
+      if (hint) {
+        hint.style.color = isOut ? "#059669" : "#d97706";
+        hint.textContent = isOut
+          ? `${t("Stock", "المخزون")}: ${curStock} → ${nextStock} (+${qty})`
+          : `${t("Stock", "المخزون")}: ${curStock} → ${nextStock} (-${qty})`;
+      }
+    }
     async function saveCash(e) {
       e.preventDefault();
-      await dbInsert("cash_transactions", { tx_type: tx_t.value, category: tx_c.value, label: tx_l.value.trim(), amount: Number(tx_a.value) });
+      const pid = document.getElementById("tx_part")?.value || "";
+      const qty = Math.max(1, parseInt(document.getElementById("tx_qty")?.value || "1", 10) || 1);
+      const txType = tx_t.value;
+      await dbInsert("cash_transactions", { tx_type: txType, category: tx_c.value, label: tx_l.value.trim(), amount: Number(tx_a.value) });
+      if (pid) {
+        const p = (DB.parts || []).find((x) => String(x.id) === String(pid));
+        if (p) {
+          const curStock = Number(p.stock_qty || 0);
+          const nextStock = txType === "out" ? curStock + qty : Math.max(0, curStock - qty);
+          await dbUpdate("parts", p.id, { stock_qty: nextStock });
+        }
+        closeModal(); toast(t("Enregistré + stock mis à jour !", "تم الحفظ وتحديث المخزون!")); await refreshAll();
+        return;
+      }
       closeModal(); toast(t("Enregistré", "تم الحفظ")); await refreshAll();
     }
 
@@ -1456,3 +1654,4 @@
   </script>
 </body>
 </html>
+```
